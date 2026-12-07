@@ -7,19 +7,19 @@ Send the mp3 and I'll sync every line to the video.
 ## Paste all of this at once
 
 ```
-Python में दो numbers add करो, सिर्फ तीन lines में! <break time="0.2s" />
+Interview का सवाल: Python में दो numbers add करो! <break time="0.2s" />
 input से a और b लो, int में बदलो, और a plus b print करो. <break time="0.2s" />
 Run करो, five और three डालो... Sum eight! <break time="0.4s" />
 पर int भूल गए, तो five plus three बनेगा fifty three! <break time="0.2s" />
-ऐसे और programs के लिए follow करो!
+Python की पाठशाला को subscribe करो!
 ```
 
 ## Where each line lands
 
 | # | Starts at | Scene |
 |---|---|---|
-| 1 | 0:00.2 | Question card: "Write a Python program to add 2 numbers" |
+| 1 | 0:00.2 | Question card: PYTHON INTERVIEW Q #1, "Write a Python program to add 2 numbers" |
 | 2 | 0:02.6 | Editor: a = int(input()), b = int(input()), print("Sum =", a + b) |
 | 3 | 0:05.7 | Run: a: 5, b: 3 → **Sum = 8** ✅ |
 | 4 | 0:10.0 | Trap: "5" + "3" = 53 ❌, 5 + 3 = 8 ✅ |
-| 5 | 0:13.0 | End screen |
+| 5 | 0:13.0 | End screen (Like, Share, Subscribe) |

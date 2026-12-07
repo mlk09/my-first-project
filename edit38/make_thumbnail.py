@@ -24,8 +24,11 @@ OUT = os.path.join(HERE, "output")
 
 
 def grid_bg(w, h, cell=90):
-    import cream_theme as pb
+    import aurora_theme as pb
     im = pb.background(4.0)
+    if w > h:                                  # landscape: crop a band instead of squashing
+        bh = int(im.width * h / w)
+        im = im.crop((0, 260, im.width, 260 + bh))
     return im.resize((w, h)) if (w, h) != im.size else im
 
 
@@ -112,10 +115,10 @@ def vertical():
     im = grid_bg(W, H)
     glow_spot(im, 540, 620, 460, (255, 190, 120), 50)
     glow_spot(im, 540, 1250, 420, (60, 200, 110), 60)
-    mb.paste_c(im, badge("PYTHON KI PATHSHALA • PROGRAM #1", 34), 540, 130)
+    mb.paste_c(im, badge("PYTHON KI PATHSHALA • INTERVIEW Q #1", 34), 540, 130)
     mb.paste_c(im, text("PYTHON", 150, WHITE), 540, 320, -2)
     mb.paste_c(im, text("ADD 2 NUMBERS", 128, YEL, extrude=10, ecol=(150, 95, 0)), 540, 560, -3)
-    rb = mb.ribbon([("EXAM FAVOURITE!", (20, 20, 20), False)], mb.font(mb.BALOO, 60, "ExtraBold"),
+    rb = mb.ribbon([("INTERVIEW QUESTION!", (20, 20, 20), False)], mb.font(mb.BALOO, 60, "ExtraBold"),
                    110, 36, fill=YEL)
     mb.paste_c(im, rb, 540, 780, 2)
     mb.paste_c(im, code_card(CODE, 46, 760), 540, 1110)
@@ -135,7 +138,7 @@ def horizontal():
     mb.paste_c(im, badge("#1", 30), 90, 50)
     mb.paste_c(im, text("PYTHON", 92, WHITE, stroke=8, extrude=6), 310, 130, -2)
     mb.paste_c(im, text("ADD 2 NUMBERS", 76, YEL, extrude=7, ecol=(150, 95, 0)), 320, 300, -3)
-    rb = mb.ribbon([("EXAM FAVOURITE!", (20, 20, 20), False)], mb.font(mb.BALOO, 46, "ExtraBold"), 86, 30,
+    rb = mb.ribbon([("INTERVIEW QUESTION!", (20, 20, 20), False)], mb.font(mb.BALOO, 46, "ExtraBold"), 86, 30,
                    fill=YEL)
     mb.paste_c(im, rb, 320, 470, 2)
     mb.paste_c(im, text("PYTHON PROGRAM", 48, WHITE, stroke=6, extrude=4), 320, 610, -3)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Python ki Pathshala - PYTHON PROGRAMS #1: add two numbers, CREAM theme (about 15.5 s)
+"""Python ki Pathshala - PYTHON PROGRAMS #1: add two numbers, AURORA theme (about 15.5 s)
 
 Very short "Write a Python program to ..." format: question card, a 3-line program typed in the editor,
 run with inputs 5 and 3 -> Sum = 8, the int() trap ("5" + "3" = 53), short end screen.
@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "brand"))
 import build_ep04 as p4   # noqa: E402  EP 04 engine: typewriter, editor + terminal, captions, mascot
 import plexus_bg as pb    # noqa: E402,F401
 import cream_theme as ct  # noqa: E402
+import aurora_theme as au  # noqa: E402
 
 fx, bs, mb, es = p4.fx, p4.bs, p4.mb, p4.es
 clamp, ease, pop, paste = p4.clamp, p4.ease, p4.pop, p4.paste
@@ -61,7 +62,7 @@ p4.EDITOR = {
     },
 }
 p4.CAPTIONS = [
-    (0.2, "*EXAM* KA FAVOURITE SAWAAL!"), (1.4, "SIRF *3* LINE MEIN!"),
+    (0.2, "*INTERVIEW* KA PEHLA SAWAAL!"), (1.4, "SIRF *3* LINE MEIN!"),
     (2.7, "*input()* SE NUMBER LO"), (3.7, "*int()* SE NUMBER BANAO"), (4.5, "*a* + *b* PRINT KARO"),
     (5.6, "*RUN* KARO"), (6.3, "5 AUR 3 DAALO"), (7.9, "+SUM = 8!+"),
     (10.1, "*int()* BHOOL GAYE?"), (10.9, "-TEXT JUD GAYA: 53!-"), (11.9, "+int() SE SAHI: 8+"),
@@ -105,12 +106,12 @@ def speed_lines(t, strength):
         pts = [(cx + r0 * math.cos(ang), cy + r0 * math.sin(ang)),
                (cx + r1 * math.cos(ang + .012), cy + r1 * math.sin(ang + .012)),
                (cx + r1 * math.cos(ang - .012), cy + r1 * math.sin(ang - .012))]
-        d.polygon(pts, fill=(40, 50, 100, int(rng.uniform(40, 110) * strength)))
+        d.polygon(pts, fill=(170, 220, 255, int(rng.uniform(25, 70) * strength)))
     return lay.resize((W, H), Image.BILINEAR)
 
 
 def background(t):
-    fr = ct.background(t)
+    fr = au.background(t)
     if t < 2.5:
         fr.alpha_composite(speed_lines(t, 1.0 if t < 2.1 else 1 - (t - 2.1) / 0.4))
     rng = np.random.default_rng(23)
@@ -147,11 +148,11 @@ def energy_glow(layer, t, col=CYAN):
 
 # ------------------------------------------------------------------ scenes
 def draw_hook(st, t):
-    paste(st, p4.pill("PYTHON PROGRAM #1", (60, 70, 210), 50), 540, 470, pop(t - 0.05, 0.3))
-    p4.type_text(st, t, 0.1, "Write a Python program", CAP, 76, ct.INK, 540, 640, cps=30)
+    paste(st, p4.pill("PYTHON INTERVIEW Q #1", (60, 70, 210), 50), 540, 470, pop(t - 0.05, 0.3))
+    p4.type_text(st, t, 0.1, "Write a Python program", CAP, 76, WHITE, 540, 640, cps=30)
     lay = Image.new("RGBA", (W, H))
-    p4.type_text(lay, t, 0.7, "to add 2 numbers", CAP, 100, ct.DEEP, 540, 785, cps=18)
-    st.alpha_composite(energy_glow(lay, t))
+    p4.type_text(lay, t, 0.7, "to add 2 numbers", CAP, 100, YEL, 540, 785, cps=18, cursor=False)
+    st.alpha_composite(energy_glow(au.shine(lay, t, 1.7), t))
     rb = mb.ribbon([("SUM OF TWO NUMBERS", (20, 20, 20), False)], mb.font(mb.BALOO, 54, "ExtraBold"), 100, 34,
                    fill=YEL)
     paste(st, rb, 540, 990, pop(t - 1.5), 1, -2)
@@ -159,7 +160,7 @@ def draw_hook(st, t):
         p4._C["m"] = mb.mascot(380)
     paste(st, p4._C["m"], 800, 1240, pop(t - 1.8, 0.4))
     if t > 2.0:
-        paste(st, mb.bubble("Exam favourite!", mb.font(mb.BALOO, 42, "ExtraBold"), 22), 450, 1150, pop(t - 2.0, 0.3))
+        paste(st, mb.bubble("Interview Q!", mb.font(mb.BALOO, 42, "ExtraBold"), 22), 450, 1150, pop(t - 2.0, 0.3))
 
 
 TRAP = [(10.5, '"5" + "3"', "53", RED, 11.0), (11.6, "5 + 3", "8", GREEN, 12.0)]
@@ -172,7 +173,7 @@ def draw_trap(st, t):
             continue
         y = 720 + 300 * k
         paste(st, chip_img(expr, col, 56), 330, y, pop(t - t0, 0.3))
-        paste(st, mb.outlined("=", mb.font(mb.BALOO, 110, "ExtraBold"), ct.INK, 6, WHITE, 0, ct.INK), 640, y,
+        paste(st, mb.outlined("=", mb.font(mb.BALOO, 110, "ExtraBold"), WHITE, 6, (10, 10, 10), 0, (10, 10, 10)), 640, y,
               pop(t - t0 - 0.15, 0.3))
         if t >= t0 + 0.25:
             paste(st, mb.outlined(res, mb.font(mb.BALOO, 170, "ExtraBold"), col, 8, (10, 10, 10), 6,
@@ -328,8 +329,9 @@ def frame(i, t=None):
             _end.append(1)
         fr = p4.background(t).copy()
         fr.alpha_composite(es.frame(min((t - END0) * es.DUR / END_DUR, es.DUR - 0.01)))
-        arr = np.asarray(fr.convert("RGB")).astype(np.float32) * p4.vignette()
-        arr = cinematic(arr, t, END0)
+        arr = np.asarray(fr.convert("RGB")).astype(np.float32)
+        arr = au.bloom(arr) * p4.vignette()
+        arr = au.whip(cinematic(arr, t, END0), t - END0)
         return np.clip(arr, 0, 255).astype(np.uint8)
     s0, name = scene_at(t)
     st = Image.new("RGBA", (W, H))
@@ -354,12 +356,20 @@ def frame(i, t=None):
         paste(fr, mb.outlined("ERROR!", mb.font(mb.BALOO, 150, "ExtraBold"), RED, 10, (10, 10, 10), 8,
                               (120, 0, 0)), 540, 1170, pop(t - ERR_T, 0.25), 1, -6)
     editor_sparkles(fr, t)
+    au.shockwave(fr, t, OK_T, 340, 990, rmax=240)
+    au.shockwave(fr, t, 12.0, 810, 1020)
+    au.shockwave(fr, t, 11.0, 810, 720, col=(255, 70, 90))
     p4.draw_mascot(fr, t)
     p4.draw_caption(fr, t)
-    pill_t = p4.pill("PYTHON KI PATHSHALA • PROGRAMS", (0, 0, 0, 150), 28, YEL)
+    pill_t = p4.pill("PYTHON KI PATHSHALA • INTERVIEW Q", (0, 0, 0, 150), 28, YEL)
     fr.alpha_composite(pill_t, (W // 2 - pill_t.width // 2, 140))
     arr = np.asarray(fr.convert("RGB")).astype(np.float32)
     arr = cinematic(arr, t, s0)
+    arr = au.whip(arr, t - s0) if s0 > 0 else arr
+    arr = au.streak(arr, t, 0.9, 540, 785)
+    arr = au.streak(arr, t, OK_T, 300, 990, col=(120, 255, 190))
+    arr = au.streak(arr, t, 11.0, 810, 720, col=(255, 80, 100))
+    arr = au.streak(arr, t, 12.0, 810, 1020, col=(120, 255, 190))
     if 0 <= t - ERR_T < 0.3:
         e_ = t - ERR_T
         arr = arr * (1 - 0.35 * (1 - e_ / 0.3)) + np.array([255, 30, 40]) * 0.35 * (1 - e_ / 0.3)
@@ -367,7 +377,7 @@ def frame(i, t=None):
         e_ = t - ts
         if 0 <= e_ < 0.3:
             arr = np.roll(arr, int(amp * math.sin(e_ * 80) * (1 - e_ / 0.3)), axis=1)
-    arr *= p4.vignette()
+    arr = au.bloom(arr) * p4.vignette()
     arr += cv2.resize(p4.GRAIN[i % 5], (W, H), interpolation=cv2.INTER_NEAREST)[..., None]
     return np.clip(arr, 0, 255).astype(np.uint8)
 
@@ -455,29 +465,9 @@ p4.frame, p4.build_audio = frame, build_audio
 
 
 
-# ------------------------------------------------------------------ cream theme wiring
-p4.vignette = ct.vignette
-p4.caption_img = ct.make_caption_img(mb, CAP)
+# ------------------------------------------------------------------ aurora theme wiring
+p4.vignette = au.vignette
 
-
-def _type_text(st, t, t0, txt, path, size, col, cx, cy, cps=16, anchor="mm", cursor=True):
-    """p4.type_text with a thin white outline (the black one smears on cream)"""
-    n = min(len(txt), p4.nchars(t, t0, cps))
-    if n <= 0:
-        return
-    f = mb.font(path, size) if not isinstance(path, tuple) else mb.font(*path)
-    shown = txt[:n]
-    d = ImageDraw.Draw(st)
-    full_w = f.getlength(txt)
-    x0 = cx - full_w / 2 if anchor == "mm" else cx
-    d.text((x0, cy), shown, font=f, fill=col, anchor="lm", stroke_width=2, stroke_fill=(255, 255, 255))
-    done = n >= len(txt)
-    if cursor and (not done or (t - t0 - len(txt) / cps) % 0.8 < 0.45) and t - t0 - len(txt) / cps < 1.0:
-        x = x0 + f.getlength(shown) + 6
-        d.rectangle((x, cy - size * 0.45, x + max(4, size // 14), cy + size * 0.45), fill=col)
-
-
-p4.type_text = _type_text
 
 if __name__ == "__main__":
     p4.main()
