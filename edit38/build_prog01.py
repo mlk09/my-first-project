@@ -1,0 +1,483 @@
+#!/usr/bin/env python3
+"""Python ki Pathshala - PYTHON PROGRAMS #1: add two numbers, CREAM theme (about 15.5 s)
+
+Very short "Write a Python program to ..." format: question card, a 3-line program typed in the editor,
+run with inputs 5 and 3 -> Sum = 8, the int() trap ("5" + "3" = 53), short end screen.
+
+Usage:  python3 edit38/build_prog01.py
+"""
+import math
+import os
+import subprocess
+import sys
+from functools import lru_cache
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "edit11"))
+sys.path.insert(0, os.path.join(HERE, "..", "brand"))
+import build_ep04 as p4   # noqa: E402  EP 04 engine: typewriter, editor + terminal, captions, mascot
+import plexus_bg as pb    # noqa: E402,F401
+import cream_theme as ct  # noqa: E402
+
+fx, bs, mb, es = p4.fx, p4.bs, p4.mb, p4.es
+clamp, ease, pop, paste = p4.clamp, p4.ease, p4.pop, p4.paste
+W, H, FPS, SR = p4.W, p4.H, p4.FPS, p4.SR
+CAP, MONO = p4.CAP, p4.MONO
+WHITE, YEL, GREEN, RED, ORANGE, GREY = p4.WHITE, p4.YEL, p4.GREEN, p4.RED, p4.ORANGE, p4.GREY
+CYAN, ICE = (80, 210, 255), (170, 225, 255)
+es.NEXT = "PROGRAM #2"
+
+SCENES = [(0.0, "hook"), (2.5, "param"), (10.0, "trap")]
+ERR_T = 9999.0
+OK_T = 7.9
+END0 = 13.0
+END_DUR = 2.5
+TOTAL = END0 + END_DUR
+OUT = os.path.join(HERE, "output", "Python_Program_01_Add_Two_Numbers.mp4")
+WORK = os.path.join(HERE, "work")
+NEVER = 9999.0
+
+
+def glow(im, col, r=10):
+    """p4.glow pads by 3r; crop back so the result stays registered with the input"""
+    g = p4.glow(im, col, r)
+    p = r * 3
+    return g.crop((p, p, p + im.width, p + im.height))
+
+
+p4.CODE_FS = 44
+p4.CODE_CPS = 30.0
+p4.EDITOR = {
+    "param": {
+        "code": [[('a = int(input("a: "))', 2.7)], [('b = int(input("b: "))', 3.6)], [('print("Sum =", a + b)', 4.5)]],
+        "run": 5.6,
+        "term": [("$ python main.py", GREY, 5.75, None), ("a: ", WHITE, 6.0, ("5", 6.3)),
+                 ("b: ", WHITE, 6.8, ("3", 7.1)), ("Sum = 8", GREEN, OK_T, None)],
+        "wait": (NEVER, NEVER), "enter": 7.5, "ok": OK_T,
+    },
+}
+p4.CAPTIONS = [
+    (0.2, "*EXAM* KA FAVOURITE SAWAAL!"), (1.4, "SIRF *3* LINE MEIN!"),
+    (2.7, "*input()* SE NUMBER LO"), (3.7, "*int()* SE NUMBER BANAO"), (4.5, "*a* + *b* PRINT KARO"),
+    (5.6, "*RUN* KARO"), (6.3, "5 AUR 3 DAALO"), (7.9, "+SUM = 8!+"),
+    (10.1, "*int()* BHOOL GAYE?"), (10.9, "-TEXT JUD GAYA: 53!-"), (11.9, "+int() SE SAHI: 8+"),
+]
+p4.REACT = [(OK_T + 0.1, "Easy!", GREEN)]
+p4.END0 = END0
+p4.ERR_T = ERR_T
+
+
+# ------------------------------------------------------------------ background + cinematic layers
+@lru_cache(None)
+def light_cone():
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    cone = np.exp(-((xx - W / 2) / (150 + 0.5 * yy)) ** 2) * np.exp(-yy / 1100)
+    core = np.exp(-(((xx - W / 2) / 240) ** 2 + ((yy + 40) / 240) ** 2))
+    a = np.clip(cone * 0.5 + core * 0.9, 0, 1)
+    out = np.zeros((H, W, 4), np.uint8)
+    out[..., 0], out[..., 1], out[..., 2] = 110, 180, 255
+    out[..., 3] = (a * 95).astype(np.uint8)
+    return Image.fromarray(out)
+
+
+@lru_cache(None)
+def star4(s):
+    im = Image.new("RGBA", (s * 2, s * 2))
+    c = s
+    ImageDraw.Draw(im).polygon([(c, 0), (c + s * .22, c - s * .22), (2 * s, c), (c + s * .22, c + s * .22), (c, 2 * s),
+                                (c - s * .22, c + s * .22), (0, c), (c - s * .22, c - s * .22)], fill=(255, 160, 50, 255))
+    return im
+
+
+def speed_lines(t, strength):
+    lay = Image.new("RGBA", (W // 2, H // 2))
+    d = ImageDraw.Draw(lay)
+    rng = np.random.default_rng(int(t * 12))
+    cx, cy = W / 4, 330
+    for _ in range(50):
+        ang = rng.uniform(0, 2 * math.pi)
+        r0 = rng.uniform(250, 370)
+        r1 = r0 + rng.uniform(250, 700)
+        pts = [(cx + r0 * math.cos(ang), cy + r0 * math.sin(ang)),
+               (cx + r1 * math.cos(ang + .012), cy + r1 * math.sin(ang + .012)),
+               (cx + r1 * math.cos(ang - .012), cy + r1 * math.sin(ang - .012))]
+        d.polygon(pts, fill=(40, 50, 100, int(rng.uniform(40, 110) * strength)))
+    return lay.resize((W, H), Image.BILINEAR)
+
+
+def background(t):
+    fr = ct.background(t)
+    if t < 2.5:
+        fr.alpha_composite(speed_lines(t, 1.0 if t < 2.1 else 1 - (t - 2.1) / 0.4))
+    rng = np.random.default_rng(23)
+    for k in range(6):
+        x0, y0, sp = rng.uniform(80, W - 80), rng.uniform(300, H - 200), rng.uniform(6, 14)
+        tw = 0.5 + 0.5 * math.sin(t * rng.uniform(1.5, 3) + k)
+        paste(fr, star4(int(12 + 8 * tw)), x0, (y0 - t * sp) % (H - 300) + 250, 1, 0.2 + 0.4 * tw)
+    return fr
+
+
+p4.background = background
+
+
+def energy_glow(layer, t, col=CYAN):
+    a = np.asarray(layer.getchannel("A"))
+    flick = 0.85 + 0.15 * math.sin(t * 23) * math.sin(t * 7.3)
+    out = Image.new("RGBA", layer.size)
+    for r, c, k in ((40, (150, 170, 255), 0.7), (16, (255, 200, 120), 0.9)):
+        g = Image.fromarray(a).filter(ImageFilter.GaussianBlur(r)).point(lambda v: min(255, int(v * k * flick)))
+        cl = Image.new("RGBA", layer.size, c + (0,))
+        cl.putalpha(g)
+        out.alpha_composite(cl)
+    d = ImageDraw.Draw(out)
+    rng = np.random.default_rng(7)
+    for _ in range(16):
+        x = rng.uniform(220, 860)
+        sp = rng.uniform(80, 170)
+        y = 870 - ((t * sp + rng.uniform(0, 320)) % 320)
+        s = rng.uniform(2.5, 6)
+        d.ellipse((x - s, y - s, x + s, y + s), fill=(255, 150, 40, int(220 * (1 - (870 - y) / 320))))
+    out.alpha_composite(layer)
+    return out
+
+
+# ------------------------------------------------------------------ scenes
+def draw_hook(st, t):
+    paste(st, p4.pill("PYTHON PROGRAM #1", (60, 70, 210), 50), 540, 470, pop(t - 0.05, 0.3))
+    p4.type_text(st, t, 0.1, "Write a Python program", CAP, 76, ct.INK, 540, 640, cps=30)
+    lay = Image.new("RGBA", (W, H))
+    p4.type_text(lay, t, 0.7, "to add 2 numbers", CAP, 100, ct.DEEP, 540, 785, cps=18)
+    st.alpha_composite(energy_glow(lay, t))
+    rb = mb.ribbon([("SUM OF TWO NUMBERS", (20, 20, 20), False)], mb.font(mb.BALOO, 54, "ExtraBold"), 100, 34,
+                   fill=YEL)
+    paste(st, rb, 540, 990, pop(t - 1.5), 1, -2)
+    if "m" not in p4._C:
+        p4._C["m"] = mb.mascot(380)
+    paste(st, p4._C["m"], 800, 1240, pop(t - 1.8, 0.4))
+    if t > 2.0:
+        paste(st, mb.bubble("Exam favourite!", mb.font(mb.BALOO, 42, "ExtraBold"), 22), 450, 1150, pop(t - 2.0, 0.3))
+
+
+TRAP = [(10.5, '"5" + "3"', "53", RED, 11.0), (11.6, "5 + 3", "8", GREEN, 12.0)]
+
+
+def draw_trap(st, t):
+    p4.type_text(st, t, 10.05, "int() BHOOL GAYE?", CAP, 90, ct.HOT, 540, 470, cps=24, cursor=False)
+    for k, (t0, expr, res, col, tv) in enumerate(TRAP):
+        if t < t0:
+            continue
+        y = 720 + 300 * k
+        paste(st, chip_img(expr, col, 56), 330, y, pop(t - t0, 0.3))
+        paste(st, mb.outlined("=", mb.font(mb.BALOO, 110, "ExtraBold"), ct.INK, 6, WHITE, 0, ct.INK), 640, y,
+              pop(t - t0 - 0.15, 0.3))
+        if t >= t0 + 0.25:
+            paste(st, mb.outlined(res, mb.font(mb.BALOO, 170, "ExtraBold"), col, 8, (10, 10, 10), 6,
+                                  tuple(v // 2 for v in col)), 810, y, pop(t - t0 - 0.25, 0.3))
+        if t >= tv:
+            if col == RED:
+                xl = Image.new("RGBA", (110, 110))
+                xd = ImageDraw.Draw(xl)
+                xd.ellipse((0, 0, 109, 109), fill=(214, 40, 54))
+                xd.line((32, 32, 78, 78), fill=WHITE, width=12)
+                xd.line((78, 32, 32, 78), fill=WHITE, width=12)
+                paste(st, xl, 975, y - 70, pop(t - tv, 0.25))
+            else:
+                paste(st, bs.icon_check(90, True), 960, y - 70, pop(t - tv, 0.25))
+                star_burst(st, t, tv, 810, y, GREEN)
+
+
+@lru_cache(None)
+def chip_img(txt, col, size=60):
+    f = mb.font(MONO, size)
+    w = int(f.getlength(txt)) + size + 20
+    h = int(size * 1.8)
+    im = Image.new("RGBA", (w + 30, h + 30))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((15, 15, 15 + w, 15 + h), h // 3, fill=(16, 22, 36), outline=col, width=6)
+    d.text((15 + w / 2, 15 + h / 2 + 2), txt, font=f, fill=WHITE, anchor="mm")
+    return glow(im, col, 10)
+
+
+def star_burst(st, t, t0, cx, cy, col=YEL):
+    a = t - t0
+    if not 0 <= a < 0.8:
+        return
+    for k in range(10):
+        ang = k * math.pi / 5 + 0.3
+        r = 160 * ease(a / 0.6)
+        paste(st, glow(star4(int(16 * (1 - a / 0.8)) + 2), col, 6), cx + r * math.cos(ang), cy + r * math.sin(ang),
+              1, 1 - a / 0.8)
+
+
+GRID = {"hook": draw_hook, "trap": draw_trap}
+
+
+# ------------------------------------------------------------------ glossy glowing editor + sparkles
+_chrome0 = p4.editor_chrome
+
+
+@lru_cache(None)
+def editor_chrome():
+    im = Image.new("RGBA", (W, H))
+    edge = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(edge).rounded_rectangle((p4.EX0, p4.EY0, p4.EX1, p4.EY1), 26, outline=(80, 170, 255, 255), width=14)
+    g = edge.filter(ImageFilter.GaussianBlur(22))
+    g.putalpha(g.getchannel("A").point(lambda v: min(255, int(v * 1.9))))
+    im.alpha_composite(g)
+    im.alpha_composite(_chrome0())
+    ring = Image.new("RGBA", (W, H))
+    ImageDraw.Draw(ring).rounded_rectangle((p4.EX0 - 2, p4.EY0 - 2, p4.EX1 + 2, p4.EY1 + 2), 28,
+                                           outline=(170, 220, 255, 255), width=3)
+    im.alpha_composite(ring)
+    return im
+
+
+p4.editor_chrome = editor_chrome
+
+
+def return_highlight(st, t):
+    """glowing boxes on int() while it is explained"""
+    if not 2.9 <= t < 5.8:
+        return
+    f = mb.font(MONO, p4.CODE_FS)
+    lay = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(lay)
+    for k, t0 in ((0, 2.9), (1, 3.8)):
+        if t >= t0:
+            x0 = p4.EX0 + 110 + f.getlength("a = ")
+            y = p4.CODE_Y0 + k * p4.LH
+            d.rounded_rectangle((x0 - 6, y - 46, x0 + f.getlength("int") + 6, y + 12), 10, outline=CYAN + (255,), width=4)
+    al = ease((t - 2.9) / 0.25) * (1 - ease((t - 5.5) / 0.3))
+    lay.putalpha(lay.getchannel("A").point(lambda v: int(v * al)))
+    st.alpha_composite(glow(lay, CYAN, 10))
+
+
+def editor_sparkles(fr, t):
+    for cfg in p4.EDITOR.values():
+        ok = cfg.get("ok")
+        if ok is None or not ok <= t < ok + 1.4:
+            continue
+        a = t - ok
+        rng = np.random.default_rng(int(ok * 10))
+        for k in range(10):
+            x = rng.uniform(p4.EX0 + 40, p4.EX1 - 40)
+            y = rng.uniform(p4.TERM_Y0, p4.EY1 - 40) - 60 * a
+            al = max(0.0, 1 - a / 1.4) * (0.6 + 0.4 * math.sin(a * 12 + k))
+            paste(fr, glow(star4(int(10 + 12 * rng.random())), YEL, 6), x, y, 1, al)
+
+
+def editor_focus(t, name):
+    run = p4.EDITOR[name]["run"]
+    q = ease((t - run + 0.2) / 0.5) if t >= run - 0.2 else 0.0
+    return 860 + (p4.TERM_Y0 + 60 - 860) * q, 1.0
+
+
+# ------------------------------------------------------------------ frame
+def scene_at(t):
+    k = max(j for j, (s0, _) in enumerate(SCENES) if t >= s0)
+    return SCENES[k]
+
+
+_end = []
+
+
+@lru_cache(None)
+def leak_mask():
+    yy, xx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32)
+    return (xx * 4 + yy * 4 * 0.6)
+
+
+def cinematic(arr, t, s0):
+    a = t - s0
+    if s0 > 0 and a < 0.45:                       # light-leak sweep across the cut
+        pos = -400 + (W + H * 0.6 + 800) * (a / 0.45)
+        band = np.exp(-((leak_mask() - pos) / 260.0) ** 2)
+        band = cv2.resize(band.astype(np.float32), (W, H))[..., None]
+        arr = arr * (1 - band * 0.25) + band * np.array([255, 190, 110], np.float32) * 0.25
+    if s0 > 0 and a < 0.2:                        # chromatic split on the punch-in
+        k = int(10 * (1 - a / 0.2))
+        arr[..., 0] = np.roll(arr[..., 0], k, axis=1)
+        arr[..., 2] = np.roll(arr[..., 2], -k, axis=1)
+    return arr
+
+
+def lens_flare(fr, t, t0=0.9, cx=540, cy=785):
+    a = t - t0
+    if not 0 <= a < 0.9:
+        return
+    k = 1 - a / 0.9
+    lay = Image.new("RGBA", (W, H))
+    d = ImageDraw.Draw(lay)
+    d.ellipse((cx - 90, cy - 90, cx + 90, cy + 90), fill=(200, 230, 255, int(170 * k)))
+    d.rectangle((0, cy - 6, W, cy + 6), fill=(170, 215, 255, int(160 * k)))
+    for j, (off, r) in enumerate(((-260, 40), (220, 26), (380, 60))):
+        d.ellipse((cx + off - r, cy + off * 0.4 - r, cx + off + r, cy + off * 0.4 + r), fill=(120, 190, 255, int(70 * k)))
+    fr.alpha_composite(lay.filter(ImageFilter.GaussianBlur(10)))
+
+
+def frame(i, t=None):
+    t = i / FPS if t is None else t
+    if t >= END0:
+        if not _end:
+            es.static_layer = lambda: Image.new("RGBA", (W, H))
+            es.mb.wood_frame = lambda *a, **k: None
+            _end.append(1)
+        fr = p4.background(t).copy()
+        fr.alpha_composite(es.frame(min((t - END0) * es.DUR / END_DUR, es.DUR - 0.01)))
+        arr = np.asarray(fr.convert("RGB")).astype(np.float32) * p4.vignette()
+        arr = cinematic(arr, t, END0)
+        return np.clip(arr, 0, 255).astype(np.uint8)
+    s0, name = scene_at(t)
+    st = Image.new("RGBA", (W, H))
+    cy, z = 960, 1.0
+    if name in p4.EDITOR:
+        p4.draw_editor(st, t, name)
+        return_highlight(st, t)
+        cy, z = editor_focus(t, name)
+    else:
+        GRID[name](st, t)
+        z = 1.0 + 0.04 * ease((t - s0) / 4)
+    a = t - s0
+    if s0 > 0 and a < 0.22:
+        z *= 1 + 0.12 * (1 - ease(a / 0.22))
+    M = cv2.getRotationMatrix2D((W / 2, cy), 0, z)
+    M[1, 2] += 860 - cy
+    stage = cv2.warpAffine(np.asarray(st), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    fr = p4.background(t).copy()
+    fr.alpha_composite(Image.fromarray(stage))
+    lens_flare(fr, t)
+    if name == "error" and t >= ERR_T:
+        paste(fr, mb.outlined("ERROR!", mb.font(mb.BALOO, 150, "ExtraBold"), RED, 10, (10, 10, 10), 8,
+                              (120, 0, 0)), 540, 1170, pop(t - ERR_T, 0.25), 1, -6)
+    editor_sparkles(fr, t)
+    p4.draw_mascot(fr, t)
+    p4.draw_caption(fr, t)
+    pill_t = p4.pill("PYTHON KI PATHSHALA • PROGRAMS", (0, 0, 0, 150), 28, YEL)
+    fr.alpha_composite(pill_t, (W // 2 - pill_t.width // 2, 140))
+    arr = np.asarray(fr.convert("RGB")).astype(np.float32)
+    arr = cinematic(arr, t, s0)
+    if 0 <= t - ERR_T < 0.3:
+        e_ = t - ERR_T
+        arr = arr * (1 - 0.35 * (1 - e_ / 0.3)) + np.array([255, 30, 40]) * 0.35 * (1 - e_ / 0.3)
+    for ts, amp in ((0.9, 12), (ERR_T, 22)):
+        e_ = t - ts
+        if 0 <= e_ < 0.3:
+            arr = np.roll(arr, int(amp * math.sin(e_ * 80) * (1 - e_ / 0.3)), axis=1)
+    arr *= p4.vignette()
+    arr += cv2.resize(p4.GRAIN[i % 5], (W, H), interpolation=cv2.INTER_NEAREST)[..., None]
+    return np.clip(arr, 0, 255).astype(np.uint8)
+
+
+# ------------------------------------------------------------------ audio
+def shimmer(dur=0.8):
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    s = sum(np.sin(2 * np.pi * f0 * tt) for f0 in (1568, 1976, 2349, 3136))
+    return s * np.sin(np.pi * tt / dur) * 0.07
+
+
+def gear(dur):
+    n = int(dur * SR)
+    tt = np.arange(n) / SR
+    clicks = (np.sin(2 * np.pi * 18 * tt) > 0.92).astype(float)
+    return fx.filt(fx.noise(n, 31) * clicks, "bandpass", [1500, 6000]) * 0.5
+
+
+def sfx_track():
+    buf = np.zeros(int(TOTAL * SR) + SR)
+    P = fx.place
+    tc = p4.type_clicks
+    for s0, _n in SCENES[1:]:
+        P(buf, fx.whoosh(0.35, int(s0 * 10)), s0 - 0.2, 0.6)
+    P(buf, fx.whoosh(0.4, 1), 0.0, 0.4)
+    P(buf, fx.pop(), 0.05, 0.5)
+    tc(buf, 0.1, len("Write a Python program"), 30, 1, 0.4)
+    P(buf, fx.boom(), 0.9, 0.8)
+    P(buf, shimmer(1.0), 0.9, 0.9)
+    tc(buf, 0.7, len("to add 2 numbers"), 18, 20, 0.45)
+    P(buf, fx.pop(), 1.5, 0.55)
+    P(buf, fx.pop(), 1.8, 0.5)
+    P(buf, fx.pop(), 2.0, 0.5)
+    for name, cfg in p4.EDITOR.items():
+        for line in cfg["code"]:
+            for s_, t0 in line:
+                if t0 is not None:
+                    tc(buf, t0, len(s_.strip()), p4.CODE_CPS, int(t0 * 7), 0.35)
+        P(buf, bs.mouse_click(), cfg["run"], 0.9)
+        for txt, col, t0, user in cfg["term"]:
+            P(buf, bs.note_pop(1300), t0, 0.15)
+            if user:
+                tc(buf, user[1], len(user[0]), p4.USER_CPS, int(t0 * 13), 0.5)
+        P(buf, bs.mouse_click(), cfg["enter"], 0.7)
+        P(buf, fx.ding(), cfg["ok"], 0.5)
+        P(buf, shimmer(0.6), cfg["ok"], 0.6)
+    P(buf, bs.note_pop(1046.5), 2.9, 0.35)
+    P(buf, bs.note_pop(1318.5), 3.8, 0.35)
+    tc(buf, 10.05, len("int() BHOOL GAYE?"), 24, 77, 0.4)
+    for t0, _e, _r, col, tv in TRAP:
+        P(buf, fx.pop(), t0, 0.55)
+        P(buf, fx.pop(), t0 + 0.25, 0.5)
+        if col == RED:
+            P(buf, p4.buzzer(), tv, 0.45)
+        else:
+            P(buf, fx.ding(), tv, 0.5)
+            P(buf, shimmer(0.6), tv, 0.6)
+    for tr, txt, col in p4.REACT:
+        P(buf, fx.pop(), tr, 0.4)
+    end = es.sfx()
+    sp = es.DUR / END_DUR
+    end = np.interp(np.linspace(0, len(end) - 1, int(len(end) / sp)), np.arange(len(end)), end)
+    P(buf, end, END0, 0.9)
+    return buf[: int(TOTAL * SR)]
+
+
+def build_audio():
+    os.makedirs(WORK, exist_ok=True)
+    music = bs.music(TOTAL, drop=0.05, power=OK_T)
+    fx.write_wav(os.path.join(WORK, "music.wav"), music)
+    fx.write_wav(os.path.join(WORK, "sfx.wav"), sfx_track() * 0.8)
+    out = os.path.join(WORK, "mix.wav")
+    fc = ("[0:a]loudnorm=I=-18:TP=-3,aformat=sample_rates=48000:channel_layouts=stereo[mus];"
+          "[1:a]aformat=sample_rates=48000:channel_layouts=stereo[sfx];"
+          "[mus][sfx]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1:LRA=9,aresample=48000[out]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(WORK, "music.wav"), "-i",
+                    os.path.join(WORK, "sfx.wav"), "-filter_complex", fc, "-map", "[out]", "-t", f"{TOTAL:.3f}", out],
+                   check=True)
+    return out
+
+
+p4.OUT, p4.WORK, p4.TOTAL = OUT, WORK, TOTAL
+p4.frame, p4.build_audio = frame, build_audio
+
+
+
+# ------------------------------------------------------------------ cream theme wiring
+p4.vignette = ct.vignette
+p4.caption_img = ct.make_caption_img(mb, CAP)
+
+
+def _type_text(st, t, t0, txt, path, size, col, cx, cy, cps=16, anchor="mm", cursor=True):
+    """p4.type_text with a thin white outline (the black one smears on cream)"""
+    n = min(len(txt), p4.nchars(t, t0, cps))
+    if n <= 0:
+        return
+    f = mb.font(path, size) if not isinstance(path, tuple) else mb.font(*path)
+    shown = txt[:n]
+    d = ImageDraw.Draw(st)
+    full_w = f.getlength(txt)
+    x0 = cx - full_w / 2 if anchor == "mm" else cx
+    d.text((x0, cy), shown, font=f, fill=col, anchor="lm", stroke_width=2, stroke_fill=(255, 255, 255))
+    done = n >= len(txt)
+    if cursor and (not done or (t - t0 - len(txt) / cps) % 0.8 < 0.45) and t - t0 - len(txt) / cps < 1.0:
+        x = x0 + f.getlength(shown) + 6
+        d.rectangle((x, cy - size * 0.45, x + max(4, size // 14), cy + size * 0.45), fill=col)
+
+
+p4.type_text = _type_text
+
+if __name__ == "__main__":
+    p4.main()
