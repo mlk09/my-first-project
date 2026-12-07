@@ -2,7 +2,7 @@
 
 **Model:** **Eleven Multilingual v2**. Settings: Stability 45 %, Similarity 75 %, Style 30 %, **Speed 1.15**, Speaker boost on.
 
-Send the mp3 and I'll sync every line to the video.
+**Done:** the mp3 is in `voice/add2numbers.mp3` and synced line by line (each line lands on its scene).
 
 ## Paste all of this at once
 

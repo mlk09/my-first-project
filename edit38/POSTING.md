@@ -1,6 +1,6 @@
-# Python Interview Q #1: Add two numbers (new very-short format, aurora theme, 15.5 s)
+# Python Interview Q #1: Add two numbers (new very-short format, aurora theme, 19.2 s with voice-over)
 
-**Video:** `output/Python_Program_01_Add_Two_Numbers.mp4` (15.5 s, 1080×1920 HD, works without a voice-over)
+**Video:** `output/Python_Program_01_Add_Two_Numbers.mp4` (19.2 s, 1080×1920 HD, with the ElevenLabs voice-over `voice/add2numbers.mp3` synced line by line)
 **Thumbnails:** `output/Program_01_Add_Two_Numbers_thumbnail_1080x1920.jpg` (Short) and `output/Program_01_Add_Two_Numbers_thumbnail_1280x720.jpg`
 **Look:** the new **aurora theme** (`brand/aurora_theme.py`): a dark night sky with flowing aurora curtains, drifting bokeh and twinkling stars. Cinematic effects: bloom glow, whip-pan blur transitions, anamorphic lens streaks, shockwave rings and a light sweep over the title.
 **Rebuild:** `python3 edit38/build_prog01.py` · `python3 edit38/make_thumbnail.py`

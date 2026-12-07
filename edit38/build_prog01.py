@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Python ki Pathshala - PYTHON PROGRAMS #1: add two numbers, AURORA theme (about 15.5 s)
+"""Python ki Pathshala - PYTHON PROGRAMS #1: add two numbers, AURORA theme (about 19.3 s with the voice-over)
 
 Very short "Write a Python program to ..." format: question card, a 3-line program typed in the editor,
 run with inputs 5 and 3 -> Sum = 8, the int() trap ("5" + "3" = 53), short end screen.
@@ -32,15 +32,16 @@ WHITE, YEL, GREEN, RED, ORANGE, GREY = p4.WHITE, p4.YEL, p4.GREEN, p4.RED, p4.OR
 CYAN, ICE = (80, 210, 255), (170, 225, 255)
 es.NEXT = "PROGRAM #2"
 
-SCENES = [(0.0, "hook"), (2.5, "param"), (10.0, "trap")]
+SCENES = [(0.0, "hook"), (3.5, "param"), (12.4, "trap")]
 ERR_T = 9999.0
-OK_T = 7.9
-END0 = 13.0
+OK_T = 11.45
+END0 = 16.75
 END_DUR = 2.5
 TOTAL = END0 + END_DUR
 OUT = os.path.join(HERE, "output", "Python_Program_01_Add_Two_Numbers.mp4")
 WORK = os.path.join(HERE, "work")
 NEVER = 9999.0
+VOICE = os.path.join(HERE, "voice", "add2numbers.mp3")   # ElevenLabs voice-over, lines synced below
 
 
 def glow(im, col, r=10):
@@ -54,18 +55,18 @@ p4.CODE_FS = 44
 p4.CODE_CPS = 30.0
 p4.EDITOR = {
     "param": {
-        "code": [[('a = int(input("a: "))', 2.7)], [('b = int(input("b: "))', 3.6)], [('print("Sum =", a + b)', 4.5)]],
-        "run": 5.6,
-        "term": [("$ python main.py", GREY, 5.75, None), ("a: ", WHITE, 6.0, ("5", 6.3)),
-                 ("b: ", WHITE, 6.8, ("3", 7.1)), ("Sum = 8", GREEN, OK_T, None)],
-        "wait": (NEVER, NEVER), "enter": 7.5, "ok": OK_T,
+        "code": [[('a = int(input("a: "))', 3.75)], [('b = int(input("b: "))', 4.7)], [('print("Sum =", a + b)', 7.0)]],
+        "run": 8.95,
+        "term": [("$ python main.py", GREY, 9.1, None), ("a: ", WHITE, 9.3, ("5", 9.9)),
+                 ("b: ", WHITE, 10.15, ("3", 10.5)), ("Sum = 8", GREEN, OK_T, None)],
+        "wait": (NEVER, NEVER), "enter": 10.85, "ok": OK_T,
     },
 }
 p4.CAPTIONS = [
-    (0.2, "*INTERVIEW* KA PEHLA SAWAAL!"), (1.4, "SIRF *3* LINE MEIN!"),
-    (2.7, "*input()* SE NUMBER LO"), (3.7, "*int()* SE NUMBER BANAO"), (4.5, "*a* + *b* PRINT KARO"),
-    (5.6, "*RUN* KARO"), (6.3, "5 AUR 3 DAALO"), (7.9, "+SUM = 8!+"),
-    (10.1, "*int()* BHOOL GAYE?"), (10.9, "-TEXT JUD GAYA: 53!-"), (11.9, "+int() SE SAHI: 8+"),
+    (0.2, "*INTERVIEW* KA PEHLA SAWAAL!"), (1.6, "SIRF *3* LINE MEIN!"),
+    (3.75, "*input()* SE NUMBER LO"), (5.9, "*int()* SE NUMBER BANAO"), (7.0, "*a* + *b* PRINT KARO"),
+    (8.95, "*RUN* KARO"), (9.85, "5 AUR 3 DAALO"), (OK_T, "+SUM = 8!+"),
+    (12.5, "*int()* BHOOL GAYE?"), (15.2, "-TEXT JUD GAYA: 53!-"), (15.9, "+int() SE SAHI: 8+"),
 ]
 p4.REACT = [(OK_T + 0.1, "Easy!", GREEN)]
 p4.END0 = END0
@@ -112,8 +113,8 @@ def speed_lines(t, strength):
 
 def background(t):
     fr = au.background(t)
-    if t < 2.5:
-        fr.alpha_composite(speed_lines(t, 1.0 if t < 2.1 else 1 - (t - 2.1) / 0.4))
+    if t < 3.5:
+        fr.alpha_composite(speed_lines(t, 1.0 if t < 3.1 else 1 - (t - 3.1) / 0.4))
     rng = np.random.default_rng(23)
     for k in range(6):
         x0, y0, sp = rng.uniform(80, W - 80), rng.uniform(300, H - 200), rng.uniform(6, 14)
@@ -151,33 +152,37 @@ def draw_hook(st, t):
     paste(st, p4.pill("PYTHON INTERVIEW Q #1", (60, 70, 210), 50), 540, 470, pop(t - 0.05, 0.3))
     p4.type_text(st, t, 0.1, "Write a Python program", CAP, 76, WHITE, 540, 640, cps=30)
     lay = Image.new("RGBA", (W, H))
-    p4.type_text(lay, t, 0.7, "to add 2 numbers", CAP, 100, YEL, 540, 785, cps=18, cursor=False)
-    st.alpha_composite(energy_glow(au.shine(lay, t, 1.7), t))
+    p4.type_text(lay, t, 1.5, "to add 2 numbers", CAP, 100, YEL, 540, 785, cps=18, cursor=False)
+    st.alpha_composite(energy_glow(au.shine(lay, t, 2.5), t))
     rb = mb.ribbon([("SUM OF TWO NUMBERS", (20, 20, 20), False)], mb.font(mb.BALOO, 54, "ExtraBold"), 100, 34,
                    fill=YEL)
-    paste(st, rb, 540, 990, pop(t - 1.5), 1, -2)
+    paste(st, rb, 540, 990, pop(t - 2.5), 1, -2)
     if "m" not in p4._C:
         p4._C["m"] = mb.mascot(380)
-    paste(st, p4._C["m"], 800, 1240, pop(t - 1.8, 0.4))
-    if t > 2.0:
-        paste(st, mb.bubble("Interview Q!", mb.font(mb.BALOO, 42, "ExtraBold"), 22), 450, 1150, pop(t - 2.0, 0.3))
+    paste(st, p4._C["m"], 800, 1240, pop(t - 2.8, 0.4))
+    if t > 3.0:
+        paste(st, mb.bubble("Interview Q!", mb.font(mb.BALOO, 42, "ExtraBold"), 22), 450, 1150, pop(t - 3.0, 0.3))
 
 
-TRAP = [(10.5, '"5" + "3"', "53", RED, 11.0), (11.6, "5 + 3", "8", GREEN, 12.0)]
+TRAP = [(13.85, '"5" + "3"', "53", RED, 15.2, 15.45), (15.65, "5 + 3", "8", GREEN, 15.85, 16.05)]
 
 
 def draw_trap(st, t):
-    p4.type_text(st, t, 10.05, "int() BHOOL GAYE?", CAP, 90, ct.HOT, 540, 470, cps=24, cursor=False)
-    for k, (t0, expr, res, col, tv) in enumerate(TRAP):
+    p4.type_text(st, t, 12.45, "int() BHOOL GAYE?", CAP, 90, ct.HOT, 540, 470, cps=24, cursor=False)
+    for k, (t0, expr, res, col, tr, tv) in enumerate(TRAP):
         if t < t0:
             continue
         y = 720 + 300 * k
         paste(st, chip_img(expr, col, 56), 330, y, pop(t - t0, 0.3))
         paste(st, mb.outlined("=", mb.font(mb.BALOO, 110, "ExtraBold"), WHITE, 6, (10, 10, 10), 0, (10, 10, 10)), 640, y,
               pop(t - t0 - 0.15, 0.3))
-        if t >= t0 + 0.25:
+        if t >= tr:
             paste(st, mb.outlined(res, mb.font(mb.BALOO, 170, "ExtraBold"), col, 8, (10, 10, 10), 6,
-                                  tuple(v // 2 for v in col)), 810, y, pop(t - t0 - 0.25, 0.3))
+                                  tuple(v // 2 for v in col)), 810, y, pop(t - tr, 0.3))
+        elif t >= t0 + 0.3:
+            q = 0.5 + 0.5 * math.sin((t - t0) * 9)
+            paste(st, mb.outlined("?", mb.font(mb.BALOO, 150, "ExtraBold"), YEL, 8, (10, 10, 10), 6, (150, 95, 0)),
+                  810, y, (0.9 + 0.1 * q) * pop(t - t0 - 0.3, 0.3))
         if t >= tv:
             if col == RED:
                 xl = Image.new("RGBA", (110, 110))
@@ -242,17 +247,17 @@ p4.editor_chrome = editor_chrome
 
 def return_highlight(st, t):
     """glowing boxes on int() while it is explained"""
-    if not 2.9 <= t < 5.8:
+    if not 5.9 <= t < 8.9:
         return
     f = mb.font(MONO, p4.CODE_FS)
     lay = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(lay)
-    for k, t0 in ((0, 2.9), (1, 3.8)):
+    for k, t0 in ((0, 5.9), (1, 6.05)):
         if t >= t0:
             x0 = p4.EX0 + 110 + f.getlength("a = ")
             y = p4.CODE_Y0 + k * p4.LH
             d.rounded_rectangle((x0 - 6, y - 46, x0 + f.getlength("int") + 6, y + 12), 10, outline=CYAN + (255,), width=4)
-    al = ease((t - 2.9) / 0.25) * (1 - ease((t - 5.5) / 0.3))
+    al = ease((t - 5.9) / 0.25) * (1 - ease((t - 8.6) / 0.3))
     lay.putalpha(lay.getchannel("A").point(lambda v: int(v * al)))
     st.alpha_composite(glow(lay, CYAN, 10))
 
@@ -351,14 +356,14 @@ def frame(i, t=None):
     stage = cv2.warpAffine(np.asarray(st), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
     fr = p4.background(t).copy()
     fr.alpha_composite(Image.fromarray(stage))
-    lens_flare(fr, t)
+    lens_flare(fr, t, 1.7)
     if name == "error" and t >= ERR_T:
         paste(fr, mb.outlined("ERROR!", mb.font(mb.BALOO, 150, "ExtraBold"), RED, 10, (10, 10, 10), 8,
                               (120, 0, 0)), 540, 1170, pop(t - ERR_T, 0.25), 1, -6)
     editor_sparkles(fr, t)
     au.shockwave(fr, t, OK_T, 340, 990, rmax=240)
-    au.shockwave(fr, t, 12.0, 810, 1020)
-    au.shockwave(fr, t, 11.0, 810, 720, col=(255, 70, 90))
+    au.shockwave(fr, t, 16.05, 810, 1020)
+    au.shockwave(fr, t, 15.45, 810, 720, col=(255, 70, 90))
     p4.draw_mascot(fr, t)
     p4.draw_caption(fr, t)
     pill_t = p4.pill("PYTHON KI PATHSHALA • INTERVIEW Q", (0, 0, 0, 150), 28, YEL)
@@ -366,14 +371,14 @@ def frame(i, t=None):
     arr = np.asarray(fr.convert("RGB")).astype(np.float32)
     arr = cinematic(arr, t, s0)
     arr = au.whip(arr, t - s0) if s0 > 0 else arr
-    arr = au.streak(arr, t, 0.9, 540, 785)
+    arr = au.streak(arr, t, 1.7, 540, 785)
     arr = au.streak(arr, t, OK_T, 300, 990, col=(120, 255, 190))
-    arr = au.streak(arr, t, 11.0, 810, 720, col=(255, 80, 100))
-    arr = au.streak(arr, t, 12.0, 810, 1020, col=(120, 255, 190))
+    arr = au.streak(arr, t, 15.45, 810, 720, col=(255, 80, 100))
+    arr = au.streak(arr, t, 16.05, 810, 1020, col=(120, 255, 190))
     if 0 <= t - ERR_T < 0.3:
         e_ = t - ERR_T
         arr = arr * (1 - 0.35 * (1 - e_ / 0.3)) + np.array([255, 30, 40]) * 0.35 * (1 - e_ / 0.3)
-    for ts, amp in ((0.9, 12), (ERR_T, 22)):
+    for ts, amp in ((1.7, 12), (15.45, 14)):
         e_ = t - ts
         if 0 <= e_ < 0.3:
             arr = np.roll(arr, int(amp * math.sin(e_ * 80) * (1 - e_ / 0.3)), axis=1)
@@ -406,12 +411,12 @@ def sfx_track():
     P(buf, fx.whoosh(0.4, 1), 0.0, 0.4)
     P(buf, fx.pop(), 0.05, 0.5)
     tc(buf, 0.1, len("Write a Python program"), 30, 1, 0.4)
-    P(buf, fx.boom(), 0.9, 0.8)
-    P(buf, shimmer(1.0), 0.9, 0.9)
-    tc(buf, 0.7, len("to add 2 numbers"), 18, 20, 0.45)
-    P(buf, fx.pop(), 1.5, 0.55)
-    P(buf, fx.pop(), 1.8, 0.5)
-    P(buf, fx.pop(), 2.0, 0.5)
+    P(buf, fx.boom(), 1.7, 0.8)
+    P(buf, shimmer(1.0), 1.7, 0.9)
+    tc(buf, 1.5, len("to add 2 numbers"), 18, 20, 0.45)
+    P(buf, fx.pop(), 2.5, 0.55)
+    P(buf, fx.pop(), 2.8, 0.5)
+    P(buf, fx.pop(), 3.0, 0.5)
     for name, cfg in p4.EDITOR.items():
         for line in cfg["code"]:
             for s_, t0 in line:
@@ -425,12 +430,12 @@ def sfx_track():
         P(buf, bs.mouse_click(), cfg["enter"], 0.7)
         P(buf, fx.ding(), cfg["ok"], 0.5)
         P(buf, shimmer(0.6), cfg["ok"], 0.6)
-    P(buf, bs.note_pop(1046.5), 2.9, 0.35)
-    P(buf, bs.note_pop(1318.5), 3.8, 0.35)
-    tc(buf, 10.05, len("int() BHOOL GAYE?"), 24, 77, 0.4)
-    for t0, _e, _r, col, tv in TRAP:
+    P(buf, bs.note_pop(1046.5), 5.9, 0.35)
+    P(buf, bs.note_pop(1318.5), 6.05, 0.35)
+    tc(buf, 12.45, len("int() BHOOL GAYE?"), 24, 77, 0.4)
+    for t0, _e, _r, col, tr, tv in TRAP:
         P(buf, fx.pop(), t0, 0.55)
-        P(buf, fx.pop(), t0 + 0.25, 0.5)
+        P(buf, fx.pop(), tr, 0.5)
         if col == RED:
             P(buf, p4.buzzer(), tv, 0.45)
         else:
@@ -451,12 +456,19 @@ def build_audio():
     fx.write_wav(os.path.join(WORK, "music.wav"), music)
     fx.write_wav(os.path.join(WORK, "sfx.wav"), sfx_track() * 0.8)
     out = os.path.join(WORK, "mix.wav")
-    fc = ("[0:a]loudnorm=I=-18:TP=-3,aformat=sample_rates=48000:channel_layouts=stereo[mus];"
-          "[1:a]aformat=sample_rates=48000:channel_layouts=stereo[sfx];"
-          "[mus][sfx]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1:LRA=9,aresample=48000[out]")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", os.path.join(WORK, "music.wav"), "-i",
-                    os.path.join(WORK, "sfx.wav"), "-filter_complex", fc, "-map", "[out]", "-t", f"{TOTAL:.3f}", out],
-                   check=True)
+    ins = ["-i", os.path.join(WORK, "music.wav"), "-i", os.path.join(WORK, "sfx.wav")]
+    if os.path.exists(VOICE):                  # voice on top: music ducked under it, sfx a bit softer
+        ins += ["-i", VOICE]
+        fc = ("[0:a]loudnorm=I=-27:TP=-6,aformat=sample_rates=48000:channel_layouts=stereo[mus];"
+              "[1:a]volume=0.6,aformat=sample_rates=48000:channel_layouts=stereo[sfx];"
+              "[2:a]loudnorm=I=-15:TP=-2,aformat=sample_rates=48000:channel_layouts=stereo[vo];"
+              "[mus][sfx][vo]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1:LRA=9,aresample=48000[out]")
+    else:
+        fc = ("[0:a]loudnorm=I=-18:TP=-3,aformat=sample_rates=48000:channel_layouts=stereo[mus];"
+              "[1:a]aformat=sample_rates=48000:channel_layouts=stereo[sfx];"
+              "[mus][sfx]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1:LRA=9,aresample=48000[out]")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", fc, "-map", "[out]",
+                    "-t", f"{TOTAL:.3f}", out], check=True)
     return out
 
 
