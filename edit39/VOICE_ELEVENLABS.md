@@ -2,7 +2,7 @@
 
 **Model:** **Eleven Multilingual v2**. Settings: Stability 45 %, Similarity 75 %, Style 30 %, **Speed 1.1–1.15**, Speaker boost on.
 
-The video is already timed for this script. Send the mp3 and I'll sync each line exactly.
+**Done:** the mp3 is in `voice/even_odd.mp3` (21.7 s) and every line is synced to its scene.
 
 ## Paste all of this at once
 
@@ -19,7 +19,7 @@ Python की पाठशाला को subscribe करो!
 | # | Starts at | Scene |
 |---|---|---|
 | 1 | 0:00.2 | Question card: PYTHON INTERVIEW Q #2, "Write a Python program to check even or odd" |
-| 2 | 0:03.7 | Editor: n = int(input()), if n % 2 == 0 (glowing boxes on % and ==), print Even / else print Odd |
-| 3 | 0:09.0 | Run: n: 7 → **Odd** ✅ |
-| 4 | 0:12.4 | "% KA MATLAB?": 7 % 2 = 1 → ODD, 8 % 2 = 0 → EVEN |
-| 5 | 0:16.8 | End screen (Like, Share, Subscribe) |
+| 2 | 0:03.5 | Editor: n = int(input()), if n % 2 == 0 (glowing boxes on % and ==), print Even / else print Odd |
+| 3 | 0:09.4 | Run: n: 7 → **Odd** ✅ |
+| 4 | 0:12.3 | "% KA MATLAB?": 7 % 2 = 1 → ODD, 8 % 2 = 0 → EVEN |
+| 5 | 0:19.7 | End screen (Like, Share, Subscribe) |

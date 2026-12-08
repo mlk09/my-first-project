@@ -1,6 +1,6 @@
-# Python Interview Q #2: Even or Odd (aurora theme, 19.2 s)
+# Python Interview Q #2: Even or Odd (aurora theme, 22.1 s with voice-over)
 
-**Video:** `output/Python_Interview_Q02_Even_Odd.mp4` (19.2 s, 1080×1920 HD; timed for the voice-over, also works without it)
+**Video:** `output/Python_Interview_Q02_Even_Odd.mp4` (22.1 s, 1080×1920 HD, with the ElevenLabs voice-over `voice/even_odd.mp3` synced line by line)
 **Thumbnails:** `output/Interview_Q02_Even_Odd_thumbnail_1080x1920.jpg` (Short) and `output/Interview_Q02_Even_Odd_thumbnail_1280x720.jpg`
 **Look:** the same aurora theme and cinematic effects as Q #1.
 **Rebuild:** `python3 edit39/build_prog02.py` · `python3 edit39/make_thumbnail.py` (drop the voice-over in `voice/even_odd.mp3` first and it is mixed in automatically)
@@ -9,10 +9,10 @@
 
 | Time | Scene |
 |---|---|
-| 0.0–3.5 | Question card: **PYTHON INTERVIEW Q #2**, "Write a Python program **to check even or odd**" (light sweep + lens streak), the ribbon "EVEN YA ODD?" and the mascot |
-| 3.5–12.4 | Editor: `n = int(input("n: "))`, `if n % 2 == 0:` (glowing boxes on % and ==), `print("Even")`, `else:`, `print("Odd")` → Run → type **7** → **Odd** ✅ with a streak and shockwave |
-| 12.4–16.75 | **% KA MATLAB?** `7 % 2` = **1** → ODD, `8 % 2` = **0** → EVEN |
-| 16.75–19.25 | End screen, then **NEXT: Q #3 SWAP** |
+| 0.0–3.4 | Question card: **PYTHON INTERVIEW Q #2**, "Write a Python program **to check even or odd**" (light sweep + lens streak), the ribbon "EVEN YA ODD?" and the mascot |
+| 3.4–12.2 | Editor: `n = int(input("n: "))`, `if n % 2 == 0:` (glowing boxes on % and ==), `print("Even")`, `else:`, `print("Odd")` → Run → type **7** → **Odd** ✅ with a streak and shockwave |
+| 12.2–19.6 | **% KA MATLAB?** `7 % 2` = **1** → ODD, `8 % 2` = **0** → EVEN |
+| 19.6–22.1 | End screen, then **NEXT: Q #3 SWAP** |
 
 ---
 

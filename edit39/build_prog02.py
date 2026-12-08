@@ -3,7 +3,7 @@
 
 Very short "Write a Python program to ..." format: question card, an if/else program typed in the editor,
 run with input 7 -> Odd, then what % means (7 % 2 = 1 -> ODD, 8 % 2 = 0 -> EVEN), short end screen.
-Timed for a voice-over of about 19 s (drop it in voice/even_odd.mp3).
+Synced to the ElevenLabs voice-over in voice/even_odd.mp3 (21.7 s).
 
 Usage:  python3 edit39/build_prog02.py
 """
@@ -33,10 +33,10 @@ WHITE, YEL, GREEN, RED, ORANGE, GREY = p4.WHITE, p4.YEL, p4.GREEN, p4.RED, p4.OR
 CYAN, ICE = (80, 210, 255), (170, 225, 255)
 es.NEXT = "Q #3: SWAP"
 
-SCENES = [(0.0, "hook"), (3.5, "param"), (12.4, "trap")]
+SCENES = [(0.0, "hook"), (3.4, "param"), (12.2, "trap")]
 ERR_T = 9999.0
-OK_T = 10.9
-END0 = 16.75
+OK_T = 11.32
+END0 = 19.6
 END_DUR = 2.5
 TOTAL = END0 + END_DUR
 OUT = os.path.join(HERE, "output", "Python_Interview_Q02_Even_Odd.mp4")
@@ -56,18 +56,18 @@ p4.CODE_FS = 44
 p4.CODE_CPS = 30.0
 p4.EDITOR = {
     "param": {
-        "code": [[('n = int(input("n: "))', 3.75)], [("if n % 2 == 0:", 5.0)], [('    print("Even")', 6.0)],
-                 [("else:", 6.9)], [('    print("Odd")', 7.3)]],
-        "run": 8.95,
-        "term": [("$ python main.py", GREY, 9.1, None), ("n: ", WHITE, 9.3, ("7", 9.9)), ("Odd", GREEN, OK_T, None)],
-        "wait": (NEVER, NEVER), "enter": 10.4, "ok": OK_T,
+        "code": [[('n = int(input("n: "))', 3.5)], [("if n % 2 == 0:", 4.9)], [('    print("Even")', 7.3)],
+                 [("else:", 8.1)], [('    print("Odd")', 8.3)]],
+        "run": 9.37,
+        "term": [("$ python main.py", GREY, 9.5, None), ("n: ", WHITE, 9.7, ("7", 10.3)), ("Odd", GREEN, OK_T, None)],
+        "wait": (NEVER, NEVER), "enter": 10.85, "ok": OK_T,
     },
 }
 p4.CAPTIONS = [
     (0.2, "*INTERVIEW* KA FAVOURITE SAWAAL!"), (1.6, "SIRF *if* *else* SE!"),
-    (3.75, "*input()* SE NUMBER LO"), (5.0, "*%* SE 2 SE BHAAG KARO"), (6.0, "BAAKI *0* = EVEN"),
-    (6.9, "WARNA *ODD*"), (8.95, "*RUN* KARO"), (9.6, "7 DAALO"), (OK_T, "+7 HAI ODD!+"),
-    (12.5, "*%* = BAAKI (REMAINDER)"), (14.2, "BAAKI 1 = *ODD*"), (15.6, "+BAAKI 0 = EVEN+"),
+    (3.5, "*input()* SE NUMBER LO"), (4.9, "*%* SE 2 SE BHAAG KARO"), (6.1, "BAAKI *0* = EVEN"),
+    (8.1, "WARNA *ODD*"), (9.37, "*RUN* KARO"), (10.1, "7 DAALO"), (OK_T, "+7 HAI ODD!+"),
+    (12.3, "*%* = BAAKI (REMAINDER)"), (15.5, "BAAKI 1 = *ODD*"), (18.2, "+BAAKI 0 = EVEN+"),
 ]
 p4.REACT = [(OK_T + 0.1, "Easy!", GREEN)]
 p4.END0 = END0
@@ -114,8 +114,8 @@ def speed_lines(t, strength):
 
 def background(t):
     fr = au.background(t)
-    if t < 3.5:
-        fr.alpha_composite(speed_lines(t, 1.0 if t < 3.1 else 1 - (t - 3.1) / 0.4))
+    if t < 3.4:
+        fr.alpha_composite(speed_lines(t, 1.0 if t < 3.0 else 1 - (t - 3.0) / 0.4))
     rng = np.random.default_rng(23)
     for k in range(6):
         x0, y0, sp = rng.uniform(80, W - 80), rng.uniform(300, H - 200), rng.uniform(6, 14)
@@ -165,11 +165,11 @@ def draw_hook(st, t):
         paste(st, mb.bubble("Interview Q!", mb.font(mb.BALOO, 42, "ExtraBold"), 22), 450, 1150, pop(t - 3.0, 0.3))
 
 
-TRAP = [(13.4, "7 % 2", "1", ORANGE, 13.9, 14.2, "ODD"), (14.8, "8 % 2", "0", GREEN, 15.3, 15.6, "EVEN")]
+TRAP = [(13.9, "7 % 2", "1", ORANGE, 14.8, 15.5, "ODD"), (16.75, "8 % 2", "0", GREEN, 17.6, 18.2, "EVEN")]
 
 
 def draw_trap(st, t):
-    p4.type_text(st, t, 12.45, "% KA MATLAB?", CAP, 100, ct.HOT, 540, 470, cps=24, cursor=False)
+    p4.type_text(st, t, 12.25, "% KA MATLAB?", CAP, 100, ct.HOT, 540, 470, cps=24, cursor=False)
     for k, (t0, expr, res, col, tr, tv, tag) in enumerate(TRAP):
         if t < t0:
             continue
@@ -240,17 +240,17 @@ p4.editor_chrome = editor_chrome
 
 def return_highlight(st, t):
     """glowing boxes on % and == while they are explained"""
-    if not 5.5 <= t < 8.9:
+    if not 5.2 <= t < 9.3:
         return
     f = mb.font(MONO, p4.CODE_FS)
     lay = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(lay)
-    for pre, word, t0 in (("if n ", "%", 5.5), ("if n % 2 ", "==", 5.7)):
+    for pre, word, t0 in (("if n ", "%", 5.2), ("if n % 2 ", "==", 6.1)):
         if t >= t0:
             x0 = p4.EX0 + 110 + f.getlength(pre)
             y = p4.CODE_Y0 + 1 * p4.LH
             d.rounded_rectangle((x0 - 6, y - 46, x0 + f.getlength(word) + 6, y + 12), 10, outline=CYAN + (255,), width=4)
-    al = ease((t - 5.5) / 0.25) * (1 - ease((t - 8.6) / 0.3))
+    al = ease((t - 5.2) / 0.25) * (1 - ease((t - 9.0) / 0.3))
     lay.putalpha(lay.getchannel("A").point(lambda v: int(v * al)))
     st.alpha_composite(glow(lay, CYAN, 10))
 
@@ -355,8 +355,8 @@ def frame(i, t=None):
                               (120, 0, 0)), 540, 1170, pop(t - ERR_T, 0.25), 1, -6)
     editor_sparkles(fr, t)
     au.shockwave(fr, t, OK_T, 330, 940, rmax=200)
-    au.shockwave(fr, t, 15.6, 810, 1020)
-    au.shockwave(fr, t, 14.2, 810, 720, col=(255, 170, 60))
+    au.shockwave(fr, t, 18.2, 810, 1020)
+    au.shockwave(fr, t, 15.5, 810, 720, col=(255, 170, 60))
     p4.draw_mascot(fr, t)
     p4.draw_caption(fr, t)
     pill_t = p4.pill("PYTHON KI PATHSHALA • INTERVIEW Q #2", (0, 0, 0, 150), 28, YEL)
@@ -366,8 +366,8 @@ def frame(i, t=None):
     arr = au.whip(arr, t - s0) if s0 > 0 else arr
     arr = au.streak(arr, t, 1.7, 540, 785)
     arr = au.streak(arr, t, OK_T, 560, 940, col=(120, 255, 190))
-    arr = au.streak(arr, t, 14.2, 810, 720, col=(255, 180, 80))
-    arr = au.streak(arr, t, 15.6, 810, 1020, col=(120, 255, 190))
+    arr = au.streak(arr, t, 15.5, 810, 720, col=(255, 180, 80))
+    arr = au.streak(arr, t, 18.2, 810, 1020, col=(120, 255, 190))
     if 0 <= t - ERR_T < 0.3:
         e_ = t - ERR_T
         arr = arr * (1 - 0.35 * (1 - e_ / 0.3)) + np.array([255, 30, 40]) * 0.35 * (1 - e_ / 0.3)
@@ -423,9 +423,9 @@ def sfx_track():
         P(buf, bs.mouse_click(), cfg["enter"], 0.7)
         P(buf, fx.ding(), cfg["ok"], 0.5)
         P(buf, shimmer(0.6), cfg["ok"], 0.6)
-    P(buf, bs.note_pop(1046.5), 5.5, 0.35)
-    P(buf, bs.note_pop(1318.5), 5.7, 0.35)
-    tc(buf, 12.45, len("% KA MATLAB?"), 24, 77, 0.4)
+    P(buf, bs.note_pop(1046.5), 5.2, 0.35)
+    P(buf, bs.note_pop(1318.5), 6.1, 0.35)
+    tc(buf, 12.25, len("% KA MATLAB?"), 24, 77, 0.4)
     for t0, _e, _r, col, tr, tv, _tag in TRAP:
         P(buf, fx.pop(), t0, 0.55)
         P(buf, fx.pop(), tr, 0.5)
