@@ -24,6 +24,7 @@ import build_ep04 as p4   # noqa: E402  EP 04 engine: typewriter, editor + termi
 import plexus_bg as pb    # noqa: E402,F401
 import cream_theme as ct  # noqa: E402
 import aurora_theme as au  # noqa: E402
+import aurora_audio as aa  # noqa: E402
 
 fx, bs, mb, es = p4.fx, p4.bs, p4.mb, p4.es
 clamp, ease, pop, paste = p4.clamp, p4.ease, p4.pop, p4.paste
@@ -396,53 +397,63 @@ def gear(dur):
 
 
 def sfx_track():
+    """aurora SFX pack: glassy typing, airy whooshes, sub impacts, bells and sparkles"""
     buf = np.zeros(int(TOTAL * SR) + SR)
-    P = fx.place
-    tc = p4.type_clicks
-    for s0, _n in SCENES[1:]:
-        P(buf, fx.whoosh(0.35, int(s0 * 10)), s0 - 0.2, 0.6)
-    P(buf, fx.whoosh(0.4, 1), 0.0, 0.4)
-    P(buf, fx.pop(), 0.05, 0.5)
-    tc(buf, 0.1, len("Write a Python program"), 30, 1, 0.4)
-    P(buf, fx.boom(), 1.7, 0.8)
-    P(buf, shimmer(1.0), 1.7, 0.9)
-    tc(buf, 1.5, len("to check even or odd"), 18, 20, 0.45)
-    P(buf, fx.pop(), 2.5, 0.55)
-    P(buf, fx.pop(), 2.8, 0.5)
-    P(buf, fx.pop(), 3.0, 0.5)
+    P, typ = aa.place, aa.type_run
+    for k, (s0, _n) in enumerate(SCENES[1:] + [(END0, "end")]):
+        P(buf, aa.whoosh(0.4, 10 + k), s0 - 0.35, 0.55)
+    P(buf, aa.whoosh(0.5, 1), 0.0, 0.35)
+    P(buf, aa.bubble(620), 0.05, 0.4)
+    typ(buf, 0.1, len("Write a Python program"), 30, 1, 0.3)
+    P(buf, aa.riser(0.7), 1.0, 0.35)
+    P(buf, aa.impact(), 1.7, 0.75)
+    P(buf, aa.sparkle(2), 1.7, 0.6)
+    typ(buf, 1.5, len("to check even or odd"), 18, 2, 0.32)
+    P(buf, aa.sparkle(4), 2.5, 0.45)
+    P(buf, aa.bubble(480), 2.5, 0.45)
+    P(buf, aa.bubble(560), 2.8, 0.4)
+    P(buf, aa.bubble(660), 3.0, 0.4)
     for name, cfg in p4.EDITOR.items():
         for line in cfg["code"]:
             for s_, t0 in line:
                 if t0 is not None:
-                    tc(buf, t0, len(s_.strip()), p4.CODE_CPS, int(t0 * 7), 0.35)
-        P(buf, bs.mouse_click(), cfg["run"], 0.9)
+                    typ(buf, t0, len(s_.strip()), p4.CODE_CPS, int(t0 * 7), 0.28)
+        P(buf, aa.bubble(400), cfg["run"], 0.6)
+        P(buf, aa.whoosh(0.25, 61), cfg["run"] - 0.1, 0.25)
         for txt, col, t0, user in cfg["term"]:
-            P(buf, bs.note_pop(1300), t0, 0.15)
+            P(buf, aa.key(int(t0 * 31)), t0, 0.25)
             if user:
-                tc(buf, user[1], len(user[0]), p4.USER_CPS, int(t0 * 13), 0.5)
-        P(buf, bs.mouse_click(), cfg["enter"], 0.7)
-        P(buf, fx.ding(), cfg["ok"], 0.5)
-        P(buf, shimmer(0.6), cfg["ok"], 0.6)
-    P(buf, bs.note_pop(1046.5), 5.2, 0.35)
-    P(buf, bs.note_pop(1318.5), 6.1, 0.35)
-    tc(buf, 12.25, len("% KA MATLAB?"), 24, 77, 0.4)
-    for t0, _e, _r, col, tr, tv, _tag in TRAP:
-        P(buf, fx.pop(), t0, 0.55)
-        P(buf, fx.pop(), tr, 0.5)
-        P(buf, fx.ding(), tv, 0.45)
-        P(buf, shimmer(0.6), tv, 0.6)
+                typ(buf, user[1], len(user[0]), p4.USER_CPS, int(t0 * 13), 0.45)
+        P(buf, aa.bubble(330), cfg["enter"], 0.6)
+        P(buf, aa.impact(), cfg["ok"], 0.55)
+        P(buf, aa.success(), cfg["ok"], 0.7)
+        P(buf, aa.sparkle(9), cfg["ok"] + 0.05, 0.5)
+    P(buf, aa.chime(1046.5, 0.8), 5.2, 0.35)
+    P(buf, aa.chime(1318.5, 0.8), 6.1, 0.35)
+    typ(buf, 12.25, len("% KA MATLAB?"), 24, 77, 0.3)
+    for k, (t0, _e, _r, col, tr, tv, _tag) in enumerate(TRAP):
+        P(buf, aa.bubble(500 + 80 * k), t0, 0.5)
+        P(buf, aa.riser(0.5), tr - 0.5, 0.2)
+        P(buf, aa.impact(), tr, 0.4)
+        P(buf, aa.chime(1568.0 if k else 1174.7, 1.0), tv, 0.5)
+        P(buf, aa.sparkle(20 + k), tv, 0.45)
     for tr, txt, col in p4.REACT:
-        P(buf, fx.pop(), tr, 0.4)
-    end = es.sfx()
-    sp = es.DUR / END_DUR
-    end = np.interp(np.linspace(0, len(end) - 1, int(len(end) / sp)), np.arange(len(end)), end)
-    P(buf, end, END0, 0.9)
+        P(buf, aa.bubble(700), tr, 0.35)
+    q = END_DUR / es.DUR                       # end-screen beats, compressed like its picture
+    P(buf, aa.sparkle(40), END0 + 0.1, 0.5)
+    for k, t0 in enumerate(es.T_IN):
+        P(buf, aa.bubble(520 + 90 * k), END0 + t0 * q, 0.5)
+    P(buf, aa.key(5), END0 + es.T_LIKE * q, 0.8)
+    P(buf, aa.chime(1318.5, 0.9), END0 + es.T_LIKE * q + 0.03, 0.45)
+    P(buf, aa.key(6), END0 + es.T_SUB * q, 0.8)
+    P(buf, aa.success(), END0 + es.T_SUB * q + 0.03, 0.55)
+    P(buf, aa.bubble(600), END0 + es.T_NEXT * q, 0.4)
     return buf[: int(TOTAL * SR)]
 
 
 def build_audio():
     os.makedirs(WORK, exist_ok=True)
-    music = bs.music(TOTAL, drop=0.05, power=OK_T)
+    music = aa.music(TOTAL, drop=OK_T)
     fx.write_wav(os.path.join(WORK, "music.wav"), music)
     fx.write_wav(os.path.join(WORK, "sfx.wav"), sfx_track() * 0.8)
     out = os.path.join(WORK, "mix.wav")

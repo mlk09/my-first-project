@@ -3,6 +3,7 @@
 **Video:** `output/Python_Interview_Q02_Even_Odd.mp4` (22.1 s, 1080×1920 HD, with the ElevenLabs voice-over `voice/even_odd.mp3` synced line by line)
 **Thumbnails:** `output/Interview_Q02_Even_Odd_thumbnail_1080x1920.jpg` (Short) and `output/Interview_Q02_Even_Odd_thumbnail_1280x720.jpg`
 **Look:** the same aurora theme and cinematic effects as Q #1.
+**Sound:** the new **aurora audio pack** (`brand/aurora_audio.py`): a chill future-bass / lo-fi bed (pads, sub bass, pluck arpeggio, soft kick-clap-shaker, reverb) that opens up on "Odd", plus glassy typing, airy whooshes, sub impacts, bell chimes, sparkles and bubble pops.
 **Rebuild:** `python3 edit39/build_prog02.py` · `python3 edit39/make_thumbnail.py` (drop the voice-over in `voice/even_odd.mp3` first and it is mixed in automatically)
 **Voice-over:** `VOICE_ELEVENLABS.md`
 **Playlist:** Python Interview Questions & Programs (Hindi) | Coding Practice
