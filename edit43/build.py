@@ -38,6 +38,8 @@ WORK = os.path.join(HERE, "work")
 OUT = os.path.join(HERE, "output", "plug-3-pin-why-earth-pin-SHORT.mp4")
 S_PINS, S_IN, S_FAULT, S_NOEARTH, S_CTA = 48, 120, 200, 300, 360
 TRIP_AT = S_FAULT + 50
+LAB_N, LAB_E = 20, 40                    # pin labels appear (frames after S_PINS)
+IN_DELAY, IN_FR, PULL_AT = 0, 44, 52     # plug insertion timing (frames after S_IN)
 CLIP, OUTRO = 408, 72
 TOTAL = CLIP + OUTRO
 
@@ -90,7 +92,7 @@ def plug_front(lay, cx, cy, s, f, hi=None):
 # ------------------------------------------------------------------ side view: plug into socket
 def side_insert(lay, f):
     a = f - S_IN
-    u = ease(a / 44) - 0.6 * ease((a - 52) / 20)                         # goes in, then pulled half out
+    u = ease((a - IN_DELAY) / IN_FR) - 0.6 * ease((a - PULL_AT) / 20)     # goes in, then pulled half out
     sx = 760                                                            # socket face
     d = ImageDraw.Draw(lay)
     d.rounded_rectangle((sx, 700, sx + 260, 1220), 30, fill=(230, 232, 238, 255), outline=(150, 155, 170, 255), width=6)
@@ -204,10 +206,10 @@ def frame(f):
         d.line((W / 2, 660, W / 2, 790), fill=YEL + (255,), width=6)
     elif f < S_IN:
         a = f - S_PINS
-        pins = plug_front(lay, W / 2, 930, 1.15, f, hi=tuple(k for k, at in (("L", 0), ("N", 20), ("E", 40)) if a >= at))
+        pins = plug_front(lay, W / 2, 930, 1.15, f, hi=tuple(k for k, at in (("L", 0), ("N", LAB_N), ("E", LAB_E)) if a >= at))
         d = ImageDraw.Draw(lay)
-        lab = [("L", "LIVE = Bijli aati", 300, 1500, 0), ("N", "NEUTRAL = Wapas jaati", 760, 1640, 20),
-               ("E", "EARTH = Suraksha guard", W / 2, 570, 40)]
+        lab = [("L", "LIVE = Bijli aati", 300, 1500, 0), ("N", "NEUTRAL = Wapas jaati", 760, 1640, LAB_N),
+               ("E", "EARTH = Suraksha guard", W / 2, 570, LAB_E)]
         for k, text, x, y, at in lab:
             if a >= at:
                 px, py, _ = pins[k]
@@ -220,7 +222,7 @@ def frame(f):
         touch, u = side_insert(lay, f)
         d = ImageDraw.Draw(lay)
         a = f - S_IN
-        if a < 52:
+        if a < PULL_AT:
             if touch["E"] and not touch["L"]:
                 chip(d, W / 2, 1380, "EARTH sabse pehle judta!", GRN, 46)
             elif touch["L"]:
@@ -294,10 +296,10 @@ def build_audio():
     P(buf, fx.boom()[: int(0.6 * SR)], 0.0, 0.45)
     for s_ in (S_PINS, S_IN, S_FAULT, S_NOEARTH, S_CTA):
         P(buf, fx.whoosh(0.25, s_) * 0.6, max(0, t(s_) - 0.12), 0.35)
-    for k in range(3):
-        P(buf, fx.pop(), t(S_PINS + 20 * k), 0.35)
-    P(buf, b.detent_click(), t(S_IN + 7), 0.9)                        # earth pin touches
-    P(buf, b.detent_click(), t(S_IN + 24), 0.7)
+    for k_ in (0, LAB_N, LAB_E):
+        P(buf, fx.pop(), t(S_PINS + k_), 0.35)
+    P(buf, b.detent_click(), t(S_IN + IN_DELAY + int(0.15 * IN_FR)), 0.9)   # earth pin touches
+    P(buf, b.detent_click(), t(S_IN + IN_DELAY + int(0.53 * IN_FR)), 0.7)
     m = int(1.6 * SR)
     u = np.arange(m) / SR
     buzz = fx.filt(fx.noise(m, 13), "highpass", 1500) * (np.random.default_rng(3).random(m) > 0.7) * 0.8
