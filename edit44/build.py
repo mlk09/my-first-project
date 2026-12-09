@@ -40,6 +40,12 @@ APP_GAP = 10                                    # frames between appliances swit
 OVER_TRIP = S_OVER + 5 * APP_GAP + 34           # overload trips a moment after the current passes 16 A
 SHORT_AT = S_SHORT + 40                         # live touches neutral
 CLIP, OUTRO = 408, 72
+HOOK_TRIP = 14                                  # MCB trips in the hook
+APP_ON = None                                   # per-appliance switch-on offsets from S_OVER (None = every APP_GAP)
+SHORT_CLOSE = 40                                # frames for the conductors to close in (gap animation)
+FIX2 = 18                                       # second (fix) card delay
+SHORT_TRIP = 3                                  # frames from contact to the MCB tripping
+CTA_Q = 0                                       # 'Aapka MCB...' question delay; before it the header warns about bypass
 TOTAL = CLIP + OUTRO
 LIMIT = 16.0
 APPS = [("💡", "Bulb", 0.4), ("📺", "TV", 0.8), ("🌀", "Fan", 0.4), ("🚿", "Geyser", 9.0), ("🔥", "Heater", 9.0)]
@@ -97,8 +103,12 @@ def wire(lay, pts, heat, f):
 
 
 # ------------------------------------------------------------------ scenes
+def app_on():
+    return APP_ON or [i * APP_GAP for i in range(len(APPS))]
+
+
 def overload_state(f):
-    n_on = max(0, min(len(APPS), (f - S_OVER) // APP_GAP + 1)) if f >= S_OVER else 0
+    n_on = sum(1 for o in app_on() if f >= S_OVER + o)
     amps = sum(a for _, _, a in APPS[:n_on])
     tripped = f >= OVER_TRIP
     return n_on, (0.0 if tripped else amps), tripped
@@ -148,10 +158,10 @@ def scene_overload(lay, f):
 def scene_short(lay, f):
     a = f - S_SHORT
     hit = f >= SHORT_AT
-    tripped = f >= SHORT_AT + 3
-    mcb(lay, 60, 560, 1.0, not tripped, f, trip_flash=1.0 if tripped and f < SHORT_AT + 14 else 0.0)
+    tripped = f >= SHORT_AT + SHORT_TRIP
+    mcb(lay, 60, 560, 1.0, not tripped, f, trip_flash=1.0 if tripped and f < SHORT_AT + SHORT_TRIP + 11 else 0.0)
     d = ImageDraw.Draw(lay)
-    gap = 80 * (1 - ease(a / 40))                             # damaged section: the two conductors close in
+    gap = 80 * (1 - ease(a / SHORT_CLOSE))                             # damaged section: the two conductors close in
     yL, yN = 760 - gap / 2 - 20, 820 + gap / 2 + 20
     yL = min(yL, 780 - 4) if not hit else 784
     yN = max(yN, 800) if not hit else 796
@@ -161,8 +171,7 @@ def scene_short(lay, f):
     d.text((730, 960), "Kata hua taar", font=font(BOLD, 34), fill=(255, 210, 120), anchor="mm")
     d.text((300, 660), "LIVE", font=font(MONT, 30), fill=RED, anchor="lm")
     d.text((300, 920), "NEUTRAL", font=font(MONT, 30), fill=BLU, anchor="lm")
-    if hit and f < SHORT_AT + 16:
-        b42 = e43  # sparks
+    if hit and f < SHORT_AT + max(16, SHORT_TRIP):
         rng = np.random.default_rng(f)
         g = Image.new("RGBA", lay.size)
         gd = ImageDraw.Draw(g)
@@ -175,14 +184,14 @@ def scene_short(lay, f):
     amps = 0.0 if tripped else (2.0 if not hit else 600.0)
     if hit and not tripped:
         amps = 600.0
-    meter(lay, 540, 1290, 260, amps if not (hit and f < SHORT_AT + 3) else 600.0)
+    meter(lay, 540, 1290, 260, amps if not (hit and f < SHORT_AT + SHORT_TRIP) else 600.0)
 
 
 def scene_fix(lay, f):
     a = f - S_FIX
     d = ImageDraw.Draw(lay)
     for i, (x0, col, em, l1, l2, at) in enumerate(((60, RED, "🔥", "Bada MCB (32A) lagaya?", "Taar garam = AAG ka khatra!", 0),
-                                                    (60, GRN, "👷", "Load baanto, wiring check", "karao electrician se", 18))):
+                                                    (60, GRN, "👷", "Load baanto, wiring check", "karao electrician se", FIX2))):
         u = pop_s(a - at, 6)
         if u <= 0.05:
             continue
@@ -201,9 +210,9 @@ def frame(f):
     im = Image.fromarray(np.clip(j2d.background(0), 0, 255).astype(np.uint8)).convert("RGBA")
     lay = Image.new("RGBA", (W, H))
     if f < S_GUARD:
-        tr = f >= 14
-        mcb(lay, W / 2 - 220, 640, 2.0, not tr, f, trip_flash=1.0 if 14 <= f < 26 else 0.0)
-        if 14 <= f < 24:
+        tr = f >= HOOK_TRIP
+        mcb(lay, W / 2 - 220, 640, 2.0, not tr, f, trip_flash=1.0 if HOOK_TRIP <= f < HOOK_TRIP + 12 else 0.0)
+        if HOOK_TRIP <= f < HOOK_TRIP + 10:
             rng = np.random.default_rng(f)
             dd = ImageDraw.Draw(lay)
             for k in range(14):
@@ -246,7 +255,10 @@ def frame(f):
     elif f < S_CTA:
         head(lay, d, "Toh kya karein?", 200, 96, YEL, "🤔", pop_s(f - S_FIX, 5))
     else:
-        head(lay, d, "Aapka MCB kitni baar trip hota hai?", 190, 60, YEL, "👇", pop_s(f - S_CTA, 5))
+        if f < S_CTA + CTA_Q:
+            head(lay, d, "Kabhi BYPASS mat karo!", 190, 76, RED, "🚫", pop_s(f - S_CTA, 5))
+        else:
+            head(lay, d, "Aapka MCB kitni baar trip hota hai?", 190, 60, YEL, "👇", pop_s(f - S_CTA - CTA_Q, 5))
         v = ease((f - S_CTA - 4) / 6)
         if v > 0:
             bw = int(820 * v)
@@ -255,10 +267,10 @@ def frame(f):
                 d.text((W / 2, 1545), "MCB ko kabhi bypass mat karo!", font=font(MONT, 42), fill=WHT, anchor="mm")
     im.alpha_composite(lay)
     out = np.array(im.convert("RGB"))
-    for s_ in (14, S_GUARD, S_OVER, OVER_TRIP, S_SHORT, SHORT_AT, S_FIX, S_CTA):
+    for s_ in (HOOK_TRIP, S_GUARD, S_OVER, OVER_TRIP, S_SHORT, SHORT_AT, S_FIX, S_CTA):
         a = f - s_
         if 0 <= a < 5:
-            out = b.zoom(out, 1 + (0.08 if s_ in (14, OVER_TRIP, SHORT_AT) else 0.05) * (1 - a / 5) ** 2)
+            out = b.zoom(out, 1 + (0.08 if s_ in (HOOK_TRIP, OVER_TRIP, SHORT_AT) else 0.05) * (1 - a / 5) ** 2)
     b.rainbow_bar(out, int(W * (f + 1) / TOTAL))
     return out
 
@@ -281,23 +293,23 @@ def build_audio():
     buf = np.zeros(int((total + 0.05) * SR))
     P = fx.place
     P(buf, fx.boom()[: int(0.6 * SR)], 0.0, 0.45)
-    P(buf, clack(), t(14), 1.0)
-    P(buf, fx.boom()[: int(0.4 * SR)], t(14), 0.5)
+    P(buf, clack(), t(HOOK_TRIP), 1.0)
+    P(buf, fx.boom()[: int(0.4 * SR)], t(HOOK_TRIP), 0.5)
     for s_ in (S_GUARD, S_OVER, S_SHORT, S_FIX, S_CTA):
         P(buf, fx.whoosh(0.25, s_) * 0.6, max(0, t(s_) - 0.12), 0.35)
-    for i in range(len(APPS)):                                          # switches clicking on
-        P(buf, b.detent_click(), t(S_OVER + i * APP_GAP), 0.7)
-    n = int(t(OVER_TRIP - S_OVER - 3 * APP_GAP) * SR)                   # rising hum as the load grows
+    for o in app_on():                                                  # switches clicking on
+        P(buf, b.detent_click(), t(S_OVER + o), 0.7)
+    n = int(t(OVER_TRIP - S_OVER - app_on()[3]) * SR)                   # rising hum as the load grows
     tt = np.arange(n) / SR
     hum = np.sin(2 * np.pi * (100 + 60 * tt / tt[-1]) * tt) * np.minimum(1, tt / 0.2) * 0.25
-    P(buf, hum, t(S_OVER + 3 * APP_GAP), 0.5)
+    P(buf, hum, t(S_OVER + app_on()[3]), 0.5)
     P(buf, clack(), t(OVER_TRIP), 1.0)
     P(buf, fx.boom()[: int(0.4 * SR)], t(OVER_TRIP), 0.5)
     m = int(0.5 * SR)
     crackle = fx.filt(fx.noise(m, 11), "highpass", 1500) * (np.random.default_rng(2).random(m) > 0.6) * np.exp(-np.arange(m) / SR * 5)
     P(buf, crackle * 1.3, t(SHORT_AT), 0.9)
     P(buf, fx.boom()[: int(0.5 * SR)], t(SHORT_AT), 0.6)
-    P(buf, clack(), t(SHORT_AT + 3), 1.0)
+    P(buf, clack(), t(SHORT_AT + SHORT_TRIP), 1.0)
     for k in range(3):
         P(buf, beep(880 if k % 2 == 0 else 660, 0.18, 0.4), t(S_FIX) + k * 0.22, 0.4)
     P(buf, b.ok_beep(), t(S_FIX + 20), 0.45)
