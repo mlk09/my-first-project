@@ -49,6 +49,11 @@ S_ITEMS, ITEM = 50, 60                        # countdown starts, frames per app
 FILL0, FILL1, STAMP = 10, 38, 40              # battery drain window and stamp reveal (frames into an item)
 S_CTA = S_ITEMS + len(ITEMS) * ITEM           # 350
 CLIP, OUTRO = 408, 72
+ITEM_STARTS = None                              # per-item start frames (None = every ITEM from S_ITEMS)
+STAMPS = None                                   # per-item stamp offsets (None = STAMP)
+FILL_ENDS = None                                # per-item end of the battery drain (None = FILL1)
+HOOK_EQ, HOOK_BILL, HOOK_TAG = 16, 26, 32       # hook: equation / bill line / series tag
+CTA_PILL, CTA_C = 10, 18                        # CTA: villain pill / comment line
 TOTAL = CLIP + OUTRO
 
 
@@ -57,7 +62,23 @@ def t(f):
 
 
 def item_start(i):
-    return S_ITEMS + i * ITEM
+    return ITEM_STARTS[i] if ITEM_STARTS else S_ITEMS + i * ITEM
+
+
+def item_end(i):
+    return item_start(i + 1) if i + 1 < len(ITEMS) else S_CTA
+
+
+def stamp_at(i):
+    return STAMPS[i] if STAMPS else STAMP
+
+
+def fill_end(i):
+    return FILL_ENDS[i] if FILL_ENDS else FILL1
+
+
+def item_of(f):
+    return max(k for k in range(len(ITEMS)) if f >= item_start(k))
 
 
 # ------------------------------------------------------------------ drawing helpers
@@ -150,11 +171,11 @@ def appliance_card(f, i):
     sticker(d, (430, 250, 810, 380), YEL, r=40, sh=10, w=7)
     stext(d, (620, 315), f"{watts} W", 76, INK, stroke=0)
     d.text((620, 450), "1 unit me chalega:", font=F(38), fill=INK, anchor="mm")
-    u = ease((a - FILL0) / (FILL1 - FILL0))
+    u = ease((a - FILL0) / (fill_end(i) - FILL0))
     shown = hrs * u
     stext(d, (620, 540), fmt_time(shown) if u > 0 else "...", 66, col, stroke=6)
-    if a >= STAMP:                                         # rubber-stamp reveal
-        s = pop_s(a - STAMP, 6)
+    if a >= stamp_at(i):                                   # rubber-stamp reveal
+        s = pop_s(a - stamp_at(i), 6)
         st = Image.new("RGBA", (700, 200))
         sd = ImageDraw.Draw(st)
         size = fit(sd, stamp, 96, 560)
@@ -194,24 +215,25 @@ def frame(f):
         emoji_txt(lay, d, W / 2, 230, "1 UNIT bijli me", 84 * pop_s(f, 5), YEL)
         emoji_txt(lay, d, W / 2, 340, "kya-kya chalega?", 84 * pop_s(f - 3, 5), YEL, "🤔" if f > 8 else None)
         s = pop_s(f - 6, 7)
+        s *= 1 + 0.025 * math.sin(f * 0.25) * (f > 14)
         bw, bh = 640 * s, 260 * s
         if s > 0.3:
             battery(lay, W / 2 - bw / 2 - 15, 560, bw, bh, 1.0)
         d = ImageDraw.Draw(lay)
-        if f >= 16:
-            u = pop_s(f - 16, 6)
+        if f >= HOOK_EQ:
+            u = pop_s(f - HOOK_EQ, 6)
             sticker(d, (90, 940, 990, 1100), WHT, r=40)
             stext(d, (540, 1020), "1 Unit = 1000 Watt × 1 Ghanta", fit(d, "1 Unit = 1000 Watt × 1 Ghanta", 56, 820) * u, INK, stroke=0)
-        if f >= 26:
-            emoji_txt(lay, d, W / 2, 1200, "Bill me yahi 'unit' aata hai", 46 * pop_s(f - 26, 5), WHT, "🧾")
-        if f >= 32:
+        if f >= HOOK_BILL:
+            emoji_txt(lay, d, W / 2, 1200, "Bill me yahi 'unit' aata hai", 46 * pop_s(f - HOOK_BILL, 5), WHT, "🧾")
+        if f >= HOOK_TAG:
             d = ImageDraw.Draw(lay)
-            u = pop_s(f - 32, 6)
+            u = pop_s(f - HOOK_TAG, 6)
             sticker(d, (W / 2 - 280 * u, 1320, W / 2 + 280 * u, 1420), PURP, r=50, sh=10, w=6)
             if u > 0.9:
                 stext(d, (W / 2, 1370), "Bijli Ka Gyaan #4", 48, WHT, stroke=0)
     elif f < S_CTA:
-        i = (f - S_ITEMS) // ITEM
+        i = item_of(f)
         a = f - item_start(i)
         stext(d, (W / 2, 205), "1 UNIT me kitni der?", 70, YEL)
         num = len(ITEMS) - i                               # countdown #5 .. #1
@@ -219,11 +241,12 @@ def frame(f):
         stext(d, (115, 325), f"#{num}", 62, YEL, stroke=0)
         card = appliance_card(f, i)
         x_in = 1100 * (1 - ease(a / 8)) if a < 8 else 0
-        x_out = -1100 * ease((a - 52) / 8) if a >= 52 else 0
+        e_ = item_end(i) - item_start(i) - 8
+        x_out = -1100 * ease((a - e_) / 8) if a >= e_ else 0
         lay.alpha_composite(card, (int(90 + x_in + x_out), 330))
-        lvl = 1 - ease((a - FILL0) / (FILL1 - FILL0))
+        lvl = 1 - ease((a - FILL0) / (fill_end(i) - FILL0))
         battery(lay, 200, 1060, 640, 170, lvl)
-        leaderboard(lay, 70, 1290, 80, i + (1 if a >= STAMP else 0))
+        leaderboard(lay, 70, 1290, 80, i + (1 if a >= stamp_at(i) else 0))
     else:                                                 # CTA: full leaderboard + question
         a = f - S_CTA
         emoji_txt(lay, d, W / 2, 220, "Sabse zyada bijli", 76 * pop_s(a, 5), YEL)
@@ -231,21 +254,21 @@ def frame(f):
         d = ImageDraw.Draw(lay)
         sticker(d, (50, 420, 1030, 1330), WHT, r=44, sh=20, w=10)
         stext(d, (540, 490), "1 UNIT kitni der chalega", 50, INK, stroke=0)
-        leaderboard(lay, 90, 560, 150, len(ITEMS), scale=0.98)
-        u = ease((a - 10) / 6)
+        leaderboard(lay, 90, 560, 150, len(ITEMS), scale=0.8)
+        u = ease((a - CTA_PILL) / 6)
         if u > 0:
             d = ImageDraw.Draw(lay)
             bw = 900 * u
             sticker(d, (W / 2 - bw / 2, 1420, W / 2 + bw / 2, 1530), RED, r=55, sh=12, w=7)
             if u > 0.9:
                 stext(d, (W / 2, 1475), "Geyser + AC = Bill ke VILLAIN!", 46, WHT, stroke=0)
-        if a > 18:
-            emoji_txt(lay, d, W / 2, 1620, "Comment karo apna jawab", 44 * pop_s(a - 18, 5), WHT, "💬")
+        if a > CTA_C:
+            emoji_txt(lay, d, W / 2, 1620, "Comment karo apna jawab", 44 * pop_s(a - CTA_C, 5), WHT, "💬")
     d = ImageDraw.Draw(lay)
     badge(lay, d)
     im.alpha_composite(lay)
     out = np.array(im.convert("RGB"))
-    hits = [0, S_CTA] + [item_start(k) + STAMP for k in range(len(ITEMS))]
+    hits = [0, S_CTA] + [item_start(k) + stamp_at(k) for k in range(len(ITEMS))]
     for s_ in hits:
         a = f - s_
         if 0 <= a < 5:
@@ -296,17 +319,17 @@ def build_audio():
     P = fx.place
     P(buf, fx.boom()[: int(0.5 * SR)], 0.0, 0.45)
     P(buf, fx.pop(), t(6), 0.5)
-    P(buf, fx.pop(), t(16), 0.4)
-    P(buf, b.ok_beep(), t(32), 0.4)
+    P(buf, fx.pop(), t(HOOK_EQ), 0.4)
+    P(buf, b.ok_beep(), t(HOOK_TAG), 0.4)
     for i in range(len(ITEMS)):
         s0 = item_start(i)
         P(buf, fx.whoosh(0.3, i + 3) * 0.7, max(0, t(s0) - 0.1), 0.45)
-        for k in range(FILL0, FILL1, 2):                              # timer ticking while the battery drains
+        for k in range(FILL0, fill_end(i), 2):                              # timer ticking while the battery drains
             P(buf, tick(), t(s0 + k), 0.35)
-        P(buf, fx.boom()[: int(0.35 * SR)], t(s0 + STAMP), 0.55)      # stamp
-        P(buf, fx.ding(), t(s0 + STAMP), 0.4)
+        P(buf, fx.boom()[: int(0.35 * SR)], t(s0 + stamp_at(i)), 0.55)  # stamp
+        P(buf, fx.ding(), t(s0 + stamp_at(i)), 0.4)
     P(buf, fx.whoosh(0.3, 21) * 0.7, t(S_CTA) - 0.1, 0.45)
-    P(buf, b.fanfare8()[: int(0.9 * SR)] * 0.5, t(S_CTA + 10), 0.4)
+    P(buf, b.fanfare8()[: int(0.9 * SR)] * 0.5, t(S_CTA + CTA_PILL), 0.4)
     P(buf, fx.whoosh(0.4, 5) * 0.6, t(CLIP) - 0.2, 0.45)
     for a_ in b31.BTN_POP:
         P(buf, fx.pop(), t(CLIP + a_), 0.35)
