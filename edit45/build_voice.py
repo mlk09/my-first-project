@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Voice-over version of Bijli Ka Gyaan #4 (1 unit bijli): re-times edit45/build.py to the user's ElevenLabs voice
-(46.8 s, sped up x1.12). Line starts measured from the voice pauses: the equation pops on 'Ek unit matlab', the
+(re-recorded take, 45.4 s, sped up x1.12). Line starts measured from the voice pauses: the equation pops on 'Ek unit matlab', the
 series tag on 'Toh ek unit mein...'; each countdown card slams in on 'Number paanch / chaar / ...', its timer rolls
 while the appliance is named and the stamp lands on the spoken time ('Sirf tees minute!' ... 'Yaani saadhe chaar
 din!'); the villain pill on 'Matlab bill ke asli villain', the comment line on 'Comment karo!'; the subscribe page
@@ -16,7 +16,7 @@ sp = importlib.util.spec_from_file_location("b45", os.path.join(HERE, "build.py"
 m = importlib.util.module_from_spec(sp)
 sp.loader.exec_module(m)
 
-VOICE = os.path.join(HERE, "assets", "voice.mp3")
+VOICE = os.path.join(HERE, "assets", "voice2.mp3")   # re-recorded take (45.4 s); voice.mp3 was the first take
 TEMPO = 1.12
 
 
@@ -25,23 +25,23 @@ def fr(sec):
 
 
 m.HOOK_BILL = fr(1.0)
-m.HOOK_EQ = fr(5.37)
-m.HOOK_TAG = fr(9.56)
-starts = [14.15, 17.94, 21.58, 24.74, 28.22]
-stamps = [16.26, 19.86, 23.45, 26.43, 32.63]
-fills = [16.0, 19.6, 23.2, 26.2, 30.9]
+m.HOOK_EQ = fr(5.10)
+m.HOOK_TAG = fr(9.0)
+starts = [13.62, 17.15, 20.82, 23.94, 27.32]
+stamps = [15.75, 19.6, 22.7, 25.8, 31.6]
+fills = [15.6, 19.4, 22.5, 25.6, 30.2]
 m.ITEM_STARTS = [fr(x) for x in starts]
 m.S_ITEMS = m.ITEM_STARTS[0]
 m.STAMPS = [fr(x) - fr(s) for x, s in zip(stamps, starts)]
 m.FILL_ENDS = [fr(x) - fr(s) for x, s in zip(fills, starts)]
-m.S_CTA = fr(34.74)
-m.CTA_PILL = fr(35.5) - m.S_CTA
-m.CTA_C = fr(41.4) - m.S_CTA
-m.CLIP = fr(42.33)
-m.OUTRO = fr(46.76) - m.CLIP + 14
+m.S_CTA = fr(33.47)
+m.CTA_PILL = fr(34.2) - m.S_CTA
+m.CTA_C = fr(40.04) - m.S_CTA
+m.CLIP = fr(40.94)
+m.OUTRO = fr(45.40) - m.CLIP + 14
 m.TOTAL = m.CLIP + m.OUTRO
 m.b31.BTN_POP = (6, 14, 22)
-m.b31.BTN_PRESS = (fr(43.6) - m.CLIP, fr(44.6) - m.CLIP, fr(45.7) - m.CLIP)   # like / share / SUBSCRIBE on the words
+m.b31.BTN_PRESS = (fr(42.2) - m.CLIP, fr(43.2) - m.CLIP, fr(44.4) - m.CLIP)   # like / share / SUBSCRIBE on the words
 m.OUT = os.path.join(HERE, "output", "1-unit-bijli-me-kya-chalega-CINEMATIC-VOICE-SHORT.mp4")
 
 
