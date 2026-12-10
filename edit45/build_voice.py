@@ -42,7 +42,7 @@ m.OUTRO = fr(46.76) - m.CLIP + 14
 m.TOTAL = m.CLIP + m.OUTRO
 m.b31.BTN_POP = (6, 14, 22)
 m.b31.BTN_PRESS = (fr(43.6) - m.CLIP, fr(44.6) - m.CLIP, fr(45.7) - m.CLIP)   # like / share / SUBSCRIBE on the words
-m.OUT = os.path.join(HERE, "output", "1-unit-bijli-me-kya-chalega-VOICE-SHORT.mp4")
+m.OUT = os.path.join(HERE, "output", "1-unit-bijli-me-kya-chalega-CINEMATIC-VOICE-SHORT.mp4")
 
 
 def build_audio():

@@ -28,6 +28,7 @@ def _load(name, path):
 
 
 e43 = _load("e43", os.path.join(ROOT, "edit43", "build.py"))
+cine = _load("cine45", os.path.join(HERE, "cine.py"))
 b31, b = e43.b31, e43.b
 fx, e5, font, pop_s, ease = b.fx, b.e5, b.font, b.pop_s, b.ease
 MONT, BOLD = b.MONT, b.BOLD
@@ -36,7 +37,7 @@ RED, ORG, BLU, GRN, PURP, CYAN = (240, 60, 60), (255, 140, 30), (40, 120, 255), 
 CREAM, DOT, RAY = (255, 244, 220), (235, 214, 175), (255, 232, 170)
 W, H, FPS, SR = 1080, 1920, 24, 48000
 WORK = os.path.join(HERE, "work")
-OUT = os.path.join(HERE, "output", "1-unit-bijli-me-kya-chalega-SHORT.mp4")
+OUT = os.path.join(HERE, "output", "1-unit-bijli-me-kya-chalega-CINEMATIC-SHORT.mp4")
 
 ITEMS = [  # emoji, name, watts, hours per unit, stamp, colour
     ("🔥", "Geyser", 2000, 0.5, "SIRF 30 MIN!", RED),
@@ -191,7 +192,7 @@ def appliance_card(f, i):
     return lay.rotate(ang, resample=Image.BICUBIC)
 
 
-def leaderboard(lay, x0, y0, rowh, n, scale=1.0, hi=None):
+def leaderboard(lay, x0, y0, rowh, n, scale=1.0, hi=None, txt=INK):
     d = ImageDraw.Draw(lay)
     maxw = 520 * scale
     for k in range(n):
@@ -203,12 +204,25 @@ def leaderboard(lay, x0, y0, rowh, n, scale=1.0, hi=None):
         bx = x0 + rowh * 0.95
         d.rounded_rectangle((bx + 6, y + rowh * 0.2 + 6, bx + w + 6, y + rowh * 0.82 + 6), 14, fill=INK + (255,))
         d.rounded_rectangle((bx, y + rowh * 0.2, bx + w, y + rowh * 0.82), 14, fill=col + (255,), outline=INK + (255,), width=5)
-        stext(d, (bx + w + 22, y + rowh * 0.52), fmt_time(hrs), rowh * 0.42, INK, stroke=0, anchor="lm")
+        stext(d, (bx + w + 22, y + rowh * 0.52), fmt_time(hrs), rowh * 0.42, txt, stroke=0 if txt == INK else 4, anchor="lm")
 
 
 # ------------------------------------------------------------------ frames
+SCENES = ["hook", "geyser", "ac", "press", "fan", "led", "cta"]
+
+
+def scene_bg(f):
+    """Cinematic background: palette per scene, cross-fading over 10 frames at each scene start."""
+    starts = [0] + [item_start(k) for k in range(len(ITEMS))] + [S_CTA]
+    k = max(j for j in range(len(starts)) if f >= starts[j])
+    a = f - starts[k]
+    if k > 0 and a < 10:
+        return cine.frame_bg(f, SCENES[k], SCENES[k - 1], a / 10)
+    return cine.frame_bg(f, SCENES[k])
+
+
 def frame(f):
-    im = background(f)
+    im = scene_bg(f)
     lay = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(lay)
     if f < S_ITEMS:                                       # hook: what is 1 unit?
@@ -246,7 +260,12 @@ def frame(f):
         lay.alpha_composite(card, (int(90 + x_in + x_out), 330))
         lvl = 1 - ease((a - FILL0) / (fill_end(i) - FILL0))
         battery(lay, 200, 1060, 640, 170, lvl)
-        leaderboard(lay, 70, 1290, 80, i + (1 if a >= stamp_at(i) else 0))
+        n_ = i + (1 if a >= stamp_at(i) else 0)
+        if n_:
+            pnl = Image.new("RGBA", (W, H))
+            ImageDraw.Draw(pnl).rounded_rectangle((40, 1280, 1040, 1290 + 80 * n_ + 10), 28, fill=(0, 0, 0, 150))
+            lay.alpha_composite(pnl)
+        leaderboard(lay, 70, 1290, 80, n_, txt=WHT)
     else:                                                 # CTA: full leaderboard + question
         a = f - S_CTA
         emoji_txt(lay, d, W / 2, 220, "Sabse zyada bijli", 76 * pop_s(a, 5), YEL)
